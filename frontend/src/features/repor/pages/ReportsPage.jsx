@@ -1,25 +1,18 @@
+import React from 'react';
+import ReporteActividad from '../components/ReporteActividad';
+
 const ReportsPage = () => {
-  return (
-    <div className="p-6">
-      <h1 className="text-2xl font-bold mb-6">Reportes</h1>
-      
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <ReportCard 
-          title="Actividad de Usuarios"
-          description="Reporte de acciones por usuario"
-          link="/reports/user-activity"
-        />
-        <ReportCard 
-          title="Inventario"
-          description="Estado actual del inventario"
-          link="/reports/inventory"
-        />
-        <ReportCard 
-          title="Ventas"
-          description="Reporte de ventas por período"
-          link="/reports/sales"
-        />
-      </div>
-    </div>
-  );
+    return (
+        <div className="p-6 bg-gray-50 min-h-screen">
+            <div className="max-w-7xl mx-auto">
+                <h1 className="text-3xl font-bold text-gray-800 mb-8">
+                    Reportes
+                </h1>
+                
+                <ReporteActividad />
+            </div>
+        </div>
+    );
 };
+
+export default ReportsPage;
