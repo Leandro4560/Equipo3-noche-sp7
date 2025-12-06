@@ -17,37 +17,25 @@ const ReportsPage = () => {
 
   const handleFiltersChange = (newFilters) => {
     setCurrentFilters(newFilters);
-    // Here you would normally call an API to fetch filtered data
     console.log('Applying filters:', newFilters);
-    
-    // Mock implementation - in real app, call your API service
-    // Example: fetchFilteredReports(newFilters).then(setFilteredActivityData);
   };
 
   const handleExportRequest = async () => {
     setIsLoadingReport(true);
     
     try {
-      // Mock delay to simulate report generation
       await new Promise(resolve => setTimeout(resolve, 2000));
-      
-      // Here you would call your export API
-      // Example: await generateReportExport(currentFilters);
-      
       setIsExportModalOpen(true);
     } catch (error) {
       console.error('Error generating report:', error);
-      // Handle error - show toast, etc.
     } finally {
       setIsLoadingReport(false);
     }
   };
 
   const handleDownloadReport = () => {
-    // Here you would implement the actual download logic
     console.log('Downloading report with filters:', currentFilters);
     
-    // Mock download implementation
     const reportData = 'data:text/csv;charset=utf-8,Reporte de Actividad\n';
     const encodedUri = encodeURI(reportData);
     const downloadLink = document.createElement('a');
@@ -63,28 +51,37 @@ const ReportsPage = () => {
   };
 
   return (
-    <div className="max-w-report-frame mx-auto min-h-report-frame bg-gray-50 p-6">
-      {/* Page Header */}
-      <div className="mb-8">
-        <h1 className="text-heading-3 text-gray-800 font-roboto-flex font-semibold">
-          Reportes de Actividad
-        </h1>
-        <p className="text-body-base text-gray-600 mt-2 font-roboto-flex">
-          Consulta y exporta reportes detallados de la actividad de usuarios en el sistema
-        </p>
+    <div className="min-h-full bg-white">
+      {/* Container responsivo con padding adecuado */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+        
+        {/* Page Header */}
+        <div className="bg-white">
+          <h1 className="text-2xl lg:text-3xl font-semibold text-gray-900 font-roboto-flex">
+            Reportes de Actividad
+          </h1>
+          <p className="text-gray-600 mt-2 text-sm lg:text-base font-roboto-flex">
+            Consulta y exporta reportes detallados de la actividad de usuarios en el sistema
+          </p>
+        </div>
+
+        {/* Filters Section */}
+        <div className="bg-white rounded-lg shadow-sm border border-gray-200">
+          <ReportFilters 
+            onFiltersChange={handleFiltersChange}
+            onExportReport={handleExportRequest}
+            isLoading={isLoadingReport}
+          />
+        </div>
+
+        {/* Activity Table Section */}
+        <div className="bg-white rounded-lg shadow-sm border border-gray-200">
+          <UserActivityTable 
+            activityData={filteredActivityData}
+          />
+        </div>
+
       </div>
-
-      {/* Filters Section */}
-      <ReportFilters 
-        onFiltersChange={handleFiltersChange}
-        onExportReport={handleExportRequest}
-        isLoading={isLoadingReport}
-      />
-
-      {/* Activity Table Section */}
-      <UserActivityTable 
-        activityData={filteredActivityData}
-      />
 
       {/* Export Ready Modal */}
       <ExportReadyModal
@@ -97,9 +94,9 @@ const ReportsPage = () => {
       {/* Loading Overlay for Report Generation */}
       {isLoadingReport && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-          <div className="bg-white rounded-lg p-6 flex items-center gap-4">
-            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-report-blue"></div>
-            <span className="text-body-base font-roboto-flex">
+          <div className="bg-white rounded-lg p-6 flex items-center gap-4 shadow-xl">
+            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+            <span className="text-base font-roboto-flex text-gray-700">
               Generando reporte...
             </span>
           </div>

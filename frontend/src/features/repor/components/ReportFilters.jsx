@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Button } from '@/shared/components/ui/button';
 import { Input } from '@/shared/components/ui/input';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/components/ui/select';
+import { Select } from '@/shared/components/ui/select'; // ← SOLO Select
 import { Calendar, Filter, Download } from 'lucide-react';
 
 const ReportFilters = ({ onFiltersChange, onExport }) => {
@@ -42,19 +42,15 @@ const ReportFilters = ({ onFiltersChange, onExport }) => {
           </label>
           <Select 
             value={filters.actionType}
-            onValueChange={(value) => handleFilterChange('actionType', value)}
+            onChange={(e) => handleFilterChange('actionType', e.target.value)}
           >
-            <SelectTrigger className="w-full">
-              <SelectValue placeholder="Seleccionar tipo" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="login">Inicio de Sesión</SelectItem>
-              <SelectItem value="logout">Cierre de Sesión</SelectItem>
-              <SelectItem value="create">Creación</SelectItem>
-              <SelectItem value="update">Actualización</SelectItem>
-              <SelectItem value="delete">Eliminación</SelectItem>
-              <SelectItem value="view">Visualización</SelectItem>
-            </SelectContent>
+            <option value="">Seleccionar tipo</option>
+            <option value="login">Inicio de Sesión</option>
+            <option value="logout">Cierre de Sesión</option>
+            <option value="create">Creación</option>
+            <option value="update">Actualización</option>
+            <option value="delete">Eliminación</option>
+            <option value="view">Visualización</option>
           </Select>
         </div>
 
