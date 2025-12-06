@@ -1,53 +1,83 @@
+// frontend/src/features/repor/hooks/useReportFilters.js
 import { useState, useCallback } from 'react';
 
-const useReportFilters = (initialFilters = {}) => {
+/**
+ * Hook personalizado para manejar filtros de reportes
+ * @returns {Object} Objeto con filtros y funciones para manejarlos
+ */
+export const useReportFilters = () => {
   const [filters, setFilters] = useState({
-    dateRange: null,
-    activityType: 'all',
-    userSearch: '',
-    ...initialFilters
+    actionType: '',
+    user: '',
+    startDate: '',
+    endDate: '',
+    userId: ''
   });
 
+  /**
+   * Actualiza filtros específicos
+   * @param {Object} newFilters - Nuevos filtros a aplicar
+   */
   const updateFilters = useCallback((newFilters) => {
-    setFilters(prev => ({
-      ...prev,
+    setFilters(prevFilters => ({
+      ...prevFilters,
       ...newFilters
     }));
   }, []);
 
-  const resetFilters = useCallback(() => {
+  /**
+   * Actualiza un filtro específico
+   * @param {string} key - Clave del filtro
+   * @param {*} value - Nuevo valor del filtro
+   */
+  const updateFilter = useCallback((key, value) => {
+    setFilters(prevFilters => ({
+      ...prevFilters,
+      [key]: value
+    }));
+  }, []);
+
+  /**
+   * Limpia todos los filtros
+   */
+  const clearFilters = useCallback(() => {
     setFilters({
-      dateRange: null,
-      activityType: 'all',
-      userSearch: ''
+      actionType: '',
+      user: '',
+      startDate: '',
+      endDate: '',
+      userId: ''
     });
   }, []);
 
-  // Construir query params para API
-  const buildApiQuery = useCallback(() => {
-    const query = {};
-    
-    if (filters.dateRange) {
-      query.startDate = filters.dateRange.startDate;
-      query.endDate = filters.dateRange.endDate;
-    }
-    
-    if (filters.activityType && filters.activityType !== 'all') {
-      query.activityType = filters.activityType;
-    }
-    
-    if (filters.userSearch.trim()) {
-      query.userSearch = filters.userSearch.trim();
-    }
-    
-    return query;
+  /**
+   * Verifica si hay filtros activos
+   * @returns {boolean} True si hay al menos un filtro activo
+   */
+  const hasActiveFilters = useCallback(() => {
+    return Object.values(filters).some(value => value !== '');
+  }, [filters]);
+
+  /**
+   * Obtiene solo los filtros que tienen valor
+   * @returns {Object} Filtros con valores no vacíos
+   */
+  const getActiveFilters = useCallback(() => {
+    return Object.entries(filters).reduce((acc, [key, value]) => {
+      if (value !== '') {
+        acc[key] = value;
+      }
+      return acc;
+    }, {});
   }, [filters]);
 
   return {
     filters,
     updateFilters,
-    resetFilters,
-    buildApiQuery
+    updateFilter,
+    clearFilters,
+    hasActiveFilters,
+    getActiveFilters
   };
 };
 

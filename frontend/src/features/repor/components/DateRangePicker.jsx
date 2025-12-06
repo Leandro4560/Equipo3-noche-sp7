@@ -1,10 +1,10 @@
-// frontend/src/features/reports/components/DateRangePicker.jsx
+// frontend/src/features/repor/components/DateRangePicker.jsx
 import React, { useState } from 'react';
 import { Calendar } from 'lucide-react';
 import { twMerge } from 'tailwind-merge';
 
 const DateRangePicker = ({ 
-  placeholder = "12 Nov 2025 - 28 Nov 2025",
+  placeholder = "Seleccionar periodo",
   value,
   onChange,
   className,
@@ -16,116 +16,100 @@ const DateRangePicker = ({
 
   const handleApply = () => {
     if (startDate && endDate) {
-      const formattedRange = `${new Date(startDate).toLocaleDateString('es-ES', { 
-        day: 'numeric', 
-        month: 'short', 
-        year: 'numeric' 
-      })} - ${new Date(endDate).toLocaleDateString('es-ES', { 
-        day: 'numeric', 
-        month: 'short', 
-        year: 'numeric' 
-      })}`;
-      
-      if (onChange) {
-        onChange({
-          startDate,
-          endDate,
-          formatted: formattedRange
-        });
-      }
+      const formattedRange = `${startDate} - ${endDate}`;
+      onChange && onChange(formattedRange);
+      setIsOpen(false);
     }
+  };
+
+  const handleClear = () => {
+    setStartDate('');
+    setEndDate('');
+    onChange && onChange('');
     setIsOpen(false);
   };
 
-  const displayText = value?.formatted || placeholder;
-
   return (
-    <div className="relative">
+    <div className={twMerge("relative", className)}>
+      {/* Date Range Trigger Button */}
       <button
         type="button"
-        disabled={disabled}
         onClick={() => setIsOpen(!isOpen)}
-        className={twMerge(
-          // Design Tokens según Figma
-          "inline-flex items-center justify-between w-full",
-          "font-medium transition-all duration-200 cursor-pointer",
-          "focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500",
-          "text-sm font-medium leading-sm text-left", // Roboto Flex 14px/500
-          "text-gray-800 bg-white", // Colores específicos
-          "border border-gray-300 rounded-lg", // Border radius 8px
-          "px-4 py-2", // Padding estándar
-          "shadow-[2px_2px_4px_rgba(0,0,0,0.12)]", // Sombra específica de Figma
-          disabled && 'opacity-50 cursor-not-allowed',
-          className
-        )}
-        aria-haspopup="dialog"
-        aria-expanded={isOpen}
+        disabled={disabled}
+        className="w-full h-10 px-3 pr-10 bg-white border border-gray-200 rounded-lg
+                 text-left text-base font-roboto-flex text-gray-700
+                 hover:border-gray-300 hover:bg-blue-50 
+                 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent
+                 disabled:bg-gray-50 disabled:cursor-not-allowed disabled:text-gray-400
+                 transition-all duration-200 flex items-center justify-between"
       >
-        <Calendar className="w-4 h-4 mr-2 text-gray-400" />
-        <span className="truncate text-gray-700">{displayText}</span>
-        <svg 
-          className={twMerge(
-            "w-4 h-4 ml-2 transition-transform duration-200 text-gray-400",
-            isOpen && "rotate-180"
-          )} 
-          fill="none" 
-          stroke="currentColor" 
-          viewBox="0 0 24 24"
-        >
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-        </svg>
+        <span className={value ? "text-gray-900" : "text-gray-500"}>
+          {value || placeholder}
+        </span>
+        {/* 🔵 CALENDAR ICON WITH BLUE COLOR - MODIFICACIÓN PRINCIPAL */}
+        <Calendar className="w-4 h-4 text-blue-600 shrink-0" />
       </button>
 
+      {/* Dropdown Panel */}
       {isOpen && (
-        <div className="absolute top-full left-0 w-80 mt-1 bg-white border border-gray-300 shadow-[2px_2px_4px_rgba(0,0,0,0.12)] rounded-lg z-50 p-4">
+        <div className="absolute top-full left-0 mt-1 w-80 bg-white border border-gray-200 
+                      rounded-lg shadow-lg z-50 p-4">
           <div className="space-y-4">
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                Fecha de Inicio
-              </label>
-              <input
-                type="date"
-                value={startDate}
-                onChange={(e) => setStartDate(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-              />
+            <h3 className="text-sm font-medium text-gray-800 font-roboto-flex">
+              Seleccionar Rango de Fechas
+            </h3>
+            
+            {/* Date Inputs */}
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label className="block text-xs text-gray-600 font-roboto-flex mb-1">
+                  Fecha de Inicio
+                </label>
+                <input
+                  type="date"
+                  value={startDate}
+                  onChange={(e) => setStartDate(e.target.value)}
+                  className="w-full px-3 py-2 border border-gray-200 rounded text-sm
+                           focus:outline-none focus:ring-2 focus:ring-blue-500"
+                />
+              </div>
+              <div>
+                <label className="block text-xs text-gray-600 font-roboto-flex mb-1">
+                  Fecha de Fin
+                </label>
+                <input
+                  type="date"
+                  value={endDate}
+                  onChange={(e) => setEndDate(e.target.value)}
+                  className="w-full px-3 py-2 border border-gray-200 rounded text-sm
+                           focus:outline-none focus:ring-2 focus:ring-blue-500"
+                />
+              </div>
             </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                Fecha de Fin
-              </label>
-              <input
-                type="date"
-                value={endDate}
-                onChange={(e) => setEndDate(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-              />
-            </div>
-            <div className="flex justify-end space-x-2 pt-2">
+
+            {/* Action Buttons */}
+            <div className="flex justify-end gap-2 pt-2 border-t border-gray-100">
               <button
                 type="button"
-                onClick={() => setIsOpen(false)}
-                className="px-3 py-1.5 text-sm text-gray-600 hover:text-gray-800 font-medium"
+                onClick={handleClear}
+                className="px-3 py-1.5 text-sm text-gray-600 hover:text-gray-800 
+                         font-roboto-flex transition-colors"
               >
-                Cancelar
+                Limpiar
               </button>
               <button
                 type="button"
                 onClick={handleApply}
-                className="px-4 py-1.5 text-sm bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium transition-colors"
+                disabled={!startDate || !endDate}
+                className="px-4 py-1.5 bg-blue-600 text-white text-sm font-medium 
+                         rounded hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed
+                         font-roboto-flex transition-colors"
               >
                 Aplicar
               </button>
             </div>
           </div>
         </div>
-      )}
-
-      {isOpen && (
-        <div 
-          className="fixed inset-0 z-40" 
-          onClick={() => setIsOpen(false)}
-        />
       )}
     </div>
   );
