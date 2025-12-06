@@ -15,6 +15,14 @@ const ReportsPage = () => {
   const [isExportModalOpen, setIsExportModalOpen] = useState(false);
   const [isLoadingReport, setIsLoadingReport] = useState(false);
 
+  // ✅ AGREGAMOS Estado de paginación
+  const [pagination, setPagination] = useState({
+    currentPage: 0,
+    totalPages: 1,
+    totalElements: 0,
+    pageSize: 10
+  });
+
   const handleFiltersChange = (newFilters) => {
     setCurrentFilters(newFilters);
     console.log('Applying filters:', newFilters);
@@ -50,37 +58,60 @@ const ReportsPage = () => {
     setIsExportModalOpen(false);
   };
 
+  // ✅ AGREGAMOS función para cambio de página
+  const handlePageChange = (newPage) => {
+    setPagination(prev => ({
+      ...prev,
+      currentPage: newPage
+    }));
+  };
+
   return (
-    <div className="min-h-full bg-white">
-      {/* Container responsivo con padding adecuado */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+    <div className="min-h-screen bg-white">
+      {/* Container principal según especificaciones */}
+      <div className="w-full max-w-[1440px] min-h-[1024px] mx-auto bg-white px-4 sm:px-6 lg:px-8 py-6">
         
-        {/* Page Header */}
-        <div className="bg-white">
-          <h1 className="text-2xl lg:text-3xl font-semibold text-gray-900 font-roboto-flex">
-            Reportes de Actividad
-          </h1>
-          <p className="text-gray-600 mt-2 text-sm lg:text-base font-roboto-flex">
-            Consulta y exporta reportes detallados de la actividad de usuarios en el sistema
-          </p>
-        </div>
+        {/* CONTENEDOR CON SOMBRA exacta de especificaciones */}
+        <div 
+          className="w-full bg-white rounded-lg overflow-hidden"
+          style={{ boxShadow: '2px 2px 4px 0 rgba(0, 0, 0, 0.12)' }}
+        >
+          
+          {/* Page Header */}
+          <div className="bg-white px-6 py-6 border-b border-gray-200">
+            <h1 
+              className="font-roboto-flex font-semibold text-gray-800"
+              style={{ fontSize: '30px', fontWeight: 600 }}
+            >
+              Reporte de Actividad de Usuarios
+            </h1>
+            <p 
+              className="text-gray-600 mt-2 font-roboto-flex"
+              style={{ fontSize: '16px', fontWeight: 400 }}
+            >
+              Consulta y exporta reportes detallados de la actividad de usuarios en el sistema
+            </p>
+          </div>
 
-        {/* Filters Section */}
-        <div className="bg-white rounded-lg shadow-sm border border-gray-200">
-          <ReportFilters 
-            onFiltersChange={handleFiltersChange}
-            onExportReport={handleExportRequest}
-            isLoading={isLoadingReport}
-          />
-        </div>
+          {/* Filters Section */}
+          <div className="bg-white">
+            <ReportFilters 
+              onFiltersChange={handleFiltersChange}
+              onExportReport={handleExportRequest}
+              isLoading={isLoadingReport}
+            />
+          </div>
 
-        {/* Activity Table Section */}
-        <div className="bg-white rounded-lg shadow-sm border border-gray-200">
-          <UserActivityTable 
-            activityData={filteredActivityData}
-          />
-        </div>
+          {/* Activity Table Section - ✅ CON TODAS LAS PROPS NECESARIAS */}
+          <div className="bg-white">
+            <UserActivityTable 
+              activityData={filteredActivityData}
+              pagination={pagination}
+              onPageChange={handlePageChange}
+            />
+          </div>
 
+        </div>
       </div>
 
       {/* Export Ready Modal */}
@@ -91,12 +122,15 @@ const ReportsPage = () => {
         exportFormat="CSV"
       />
 
-      {/* Loading Overlay for Report Generation */}
+      {/* Loading Overlay */}
       {isLoadingReport && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
           <div className="bg-white rounded-lg p-6 flex items-center gap-4 shadow-xl">
             <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
-            <span className="text-base font-roboto-flex text-gray-700">
+            <span 
+              className="font-roboto-flex text-gray-700"
+              style={{ fontSize: '16px', fontWeight: 400 }}
+            >
               Generando reporte...
             </span>
           </div>
