@@ -1,145 +1,90 @@
-import * as React from 'react';
+// frontend/src/shared/components/ui/pagination.jsx
+
+import React from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
-import { Button } from './button.jsx';
-import { cn } from '@/lib/utils';
+import { Button } from './button'; // Asumo que importas tu Button
 
-export function Pagination({
-  currentPage,
-  totalPages,
-  onPageChange,
-  className,
-  showInfo = true,
-  totalElements,
-  pageSize,
-}) {
-  const handlePrevious = () => {
-    if (currentPage > 0) {
-      onPageChange(currentPage - 1);
-    }
-  };
-
-  const handleNext = () => {
-    if (currentPage < totalPages - 1) {
-      onPageChange(currentPage + 1);
-    }
-  };
-
-  const handlePageClick = (page) => {
-    if (page >= 0 && page < totalPages) {
-      onPageChange(page);
-    }
-  };
-
+const Pagination = ({ currentPage, totalPages, onPageChange }) => {
+  // Función para generar los números de página visibles (ej: 1, 2, 3)
   const getPageNumbers = () => {
     const pages = [];
-    const maxVisible = 5;
-
-    if (totalPages <= maxVisible) {
-      for (let i = 0; i < totalPages; i++) {
+    const maxPagesToShow = 3;
+    
+    // Si hay pocas páginas, muestra todas
+    if (totalPages <= maxPagesToShow) {
+      for (let i = 1; i <= totalPages; i++) {
         pages.push(i);
       }
-    } else {
-      if (currentPage < 3) {
-        for (let i = 0; i < 4; i++) {
-          pages.push(i);
-        }
-        pages.push('ellipsis');
-        pages.push(totalPages - 1);
-      } else if (currentPage > totalPages - 4) {
-        pages.push(0);
-        pages.push('ellipsis');
-        for (let i = totalPages - 4; i < totalPages; i++) {
-          pages.push(i);
-        }
-      } else {
-        pages.push(0);
-        pages.push('ellipsis');
-        for (let i = currentPage - 1; i <= currentPage + 1; i++) {
-          pages.push(i);
-        }
-        pages.push('ellipsis');
-        pages.push(totalPages - 1);
-      }
+      return pages;
     }
 
+    // Lógica para mostrar las páginas alrededor de la página actual
+    const startPage = Math.max(1, currentPage - 1);
+    const endPage = Math.min(totalPages, startPage + maxPagesToShow - 1);
+
+    for (let i = startPage; i <= endPage; i++) {
+      pages.push(i);
+    }
+    
     return pages;
   };
 
-  if (totalPages <= 1) {
-    return null;
-  }
-
   const pageNumbers = getPageNumbers();
-  const startItem = currentPage * pageSize + 1;
-  const endItem = Math.min((currentPage + 1) * pageSize, totalElements);
+
+  // Función para manejar el clic en los botones
+  const handlePageClick = (page) => {
+    // Asegura que la página esté dentro de los límites
+    if (page >= 1 && page <= totalPages && page !== currentPage) {
+      onPageChange(page); // Llama al handler en UserActivityReportPage
+    }
+  };
+
+  // Estilo base del botón de paginación
+  const baseButtonClass = "h-9 w-9 rounded-md flex items-center justify-center text-sm font-['Roboto_Flex'] font-medium transition-colors duration-200 border";
+  const disabledButtonClass = "text-gray-400 cursor-not-allowed bg-white border-gray-200";
+  const defaultButtonClass = "text-gray-600 bg-white border-gray-300 hover:bg-gray-50";
+  const activeButtonClass = "bg-blue-600 text-white border-blue-600 hover:bg-blue-700";
 
   return (
-    <div className={cn('flex flex-col gap-4', className)}>
-      {showInfo && totalElements > 0 && (
-        <div className="text-sm text-gray-600 text-center">
-          Mostrando {startItem}-{endItem} de {totalElements} resultados
-        </div>
-      )}
-      <div className="flex items-center justify-center gap-2">
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={handlePrevious}
-          disabled={currentPage === 0}
-          aria-label="Página anterior"
-          className="border-orange-600 text-orange-600 hover:bg-orange-50 hover:border-orange-700 hover:text-orange-700 disabled:opacity-50 disabled:cursor-not-allowed"
-        >
-          <ChevronLeft className="h-4 w-4" />
-          <span className="sr-only md:not-sr-only">Anterior</span>
-        </Button>
+    <div className="flex items-center space-x-2">
+      
+      {/* Botón Anterior */}
+      <Button
+        variant="outline"
+        className={`h-9 border-gray-300 ${currentPage === 1 ? disabledButtonClass : defaultButtonClass}`}
+        onClick={() => handlePageClick(currentPage - 1)}
+        disabled={currentPage === 1}
+      >
+        <ChevronLeft className="h-4 w-4 mr-1" />
+        Anterior
+      </Button>
 
-        <div className="flex items-center gap-1">
-          {pageNumbers.map((page, index) => {
-            if (page === 'ellipsis') {
-              return (
-                <span
-                  key={`ellipsis-${index}`}
-                  className="px-2 text-orange-600"
-                >
-                  ...
-                </span>
-              );
-            }
-
-            const isCurrentPage = page === currentPage;
-
-            return (
-              <Button
-                key={page}
-                variant="outline"
-                size="sm"
-                onClick={() => handlePageClick(page)}
-                className={cn(
-                  'min-w-[2.5rem] border-orange-600 text-orange-600 hover:bg-orange-50 hover:border-orange-700 hover:text-orange-700',
-                  isCurrentPage && 'bg-orange-600 text-white border-orange-600 hover:bg-orange-700 hover:border-orange-700 hover:text-white pointer-events-none'
-                )}
-                aria-label={`Ir a página ${page + 1}`}
-                aria-current={isCurrentPage ? 'page' : undefined}
-              >
-                {page + 1}
-              </Button>
-            );
-          })}
-        </div>
-
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={handleNext}
-          disabled={currentPage >= totalPages - 1}
-          aria-label="Página siguiente"
-          className="border-orange-600 text-orange-600 hover:bg-orange-50 hover:border-orange-700 hover:text-orange-700 disabled:opacity-50 disabled:cursor-not-allowed"
-        >
-          <span className="sr-only md:not-sr-only">Siguiente</span>
-          <ChevronRight className="h-4 w-4" />
-        </Button>
+      {/* Números de Página */}
+      <div className="flex items-center space-x-2">
+        {pageNumbers.map((page) => (
+          <button
+            key={page}
+            className={`${baseButtonClass} ${page === currentPage ? activeButtonClass : defaultButtonClass}`}
+            onClick={() => handlePageClick(page)}
+            disabled={page === currentPage}
+          >
+            {page}
+          </button>
+        ))}
       </div>
+
+      {/* Botón Siguiente */}
+      <Button
+        variant="outline"
+        className={`h-9 border-gray-300 ${currentPage === totalPages ? disabledButtonClass : defaultButtonClass}`}
+        onClick={() => handlePageClick(currentPage + 1)}
+        disabled={currentPage === totalPages}
+      >
+        Siguiente
+        <ChevronRight className="h-4 w-4 ml-1" />
+      </Button>
     </div>
   );
-}
+};
 
+export { Pagination };
