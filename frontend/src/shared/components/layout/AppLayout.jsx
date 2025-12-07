@@ -20,7 +20,8 @@ export function AppLayout() {
                 <TopBar />
 
                 {/* B. Contenido de la Ruta */}
-                <main className="flex-1 bg-gray-50 overflow-y-auto">
+                {/* 🛑 CORRECCIÓN CLAVE: Agregamos 'flex h-full' para propagar la altura */}
+                <main className="flex-1 bg-gray-50 overflow-y-auto flex h-full"> 
                     {/* El Outlet renderiza el componente de la ruta, en este caso, ReportsPage */}
                     <Outlet /> 
                 </main>

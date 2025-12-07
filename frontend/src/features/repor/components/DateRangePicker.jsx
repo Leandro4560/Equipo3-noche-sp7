@@ -5,9 +5,10 @@ import { Button } from '@/shared/components/ui/button';
 import { Calendar } from '@/shared/components/ui/calendar';
 import { CalendarDays, X } from 'lucide-react';
 
-// El valor hexadecimal del color Stockia Primary/600 es #4360B6
-const STOCKIA_PRIMARY_600 = '#4360B6';
-const STOCKIA_PRIMARY_700 = '#39539d'; // Tono un poco más oscuro para el hover, estimado.
+// El valor hexadecimal del color Stockia Primary/600 es #436086 (CORREGIDO DE B6 a 86)
+const STOCKIA_PRIMARY_600 = '#436086';
+// Tono un poco más oscuro para el hover, estimado.
+const STOCKIA_PRIMARY_700 = '#345070'; 
 
 const DateRangePicker = ({ onDateRangeChange, selectedRange = null }) => {
   const [isOpen, setIsOpen] = useState(false);
@@ -94,14 +95,14 @@ const DateRangePicker = ({ onDateRangeChange, selectedRange = null }) => {
 
   return (
     <>
-      {/* 1. BOTÓN PRINCIPAL (AHORA USANDO ESTILO DE LÍNEA PARA FORZAR EL COLOR AZUL) */}
+      {/* 1. BOTÓN PRINCIPAL (APLICANDO CLASES TAILWIND PARA COLOR Y HOVER) */}
       <Button
         onClick={() => setIsOpen(true)}
-        className="w-full sm:w-auto justify-start h-9 text-white font-['Roboto_Flex']" 
-        style={{ 
-            backgroundColor: STOCKIA_PRIMARY_600,
-            // Nota: El color hover no se puede aplicar con un simple 'style'
-        }}
+        className={`
+            w-full sm:w-auto justify-start h-9 text-white font-['Roboto_Flex']
+            bg-[${STOCKIA_PRIMARY_600}] 
+            hover:bg-[${STOCKIA_PRIMARY_700}]
+        `} 
       >
         <CalendarDays className="mr-2 h-4 w-4" />
         {formatDateRange(selectedRange)}
@@ -202,12 +203,15 @@ const DateRangePicker = ({ onDateRangeChange, selectedRange = null }) => {
                 >
                   Cancelar
                 </Button>
-                {/* Botón Aplicar (AHORA USANDO ESTILO DE LÍNEA) */}
+                {/* Botón Aplicar (APLICANDO CLASES TAILWIND PARA COLOR Y HOVER) */}
                 <Button
                   onClick={handleApply}
-                  className="font-['Roboto_Flex'] text-white" 
-                    style={{ backgroundColor: STOCKIA_PRIMARY_600 }}
                   disabled={!tempRange || !tempRange.from || !tempRange.to}
+                  className={`
+                        font-['Roboto_Flex'] text-white
+                        bg-[${STOCKIA_PRIMARY_600}] 
+                        hover:bg-[${STOCKIA_PRIMARY_700}]
+                    `}
                 >
                   Aplicar
                 </Button>

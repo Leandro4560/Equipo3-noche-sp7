@@ -1,4 +1,4 @@
-// frontend/src/shared/components/layout/TopBar.jsx
+// frontend/src/shared/components/layout/TopBar.jsx (AJUSTE FINAL)
 
 import React from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
@@ -6,7 +6,7 @@ import { Bell } from 'lucide-react';
 
 // Colores Stockia
 const STOCKIA_NEUTRAL_50 = '#F4F5F7';
-const STOCKIA_NEUTRAL_600_ACTIVE = '#545F66';
+const STOCKIA_NEUTRAL_600_ACTIVE = '#545F66'; // Nota: Este color no se usa directamente aquí, sino el #436086 para la línea
 const STOCKIA_NEUTRAL_950 = '#202326';
 
 // ✅ ORDEN: Ventas → Productos → Usuarios
@@ -29,15 +29,19 @@ const TabItem = ({ label, to }) => {
                 ${isActive ? 'text-[#202326]' : 'text-gray-500 hover:text-gray-700'}
             `}
             style={{
-                width: '108px',      // ✅ Ancho específico por pestaña
-                justifyContent: 'center', // ✅ Centrar texto en cada pestaña
+                width: '108px',      
+                justifyContent: 'center', 
+                // 🛑 CORRECCIÓN: Se añade padding-bottom para separar el texto de la línea activa.
+                // Los 12px dan un buen espacio visual por encima del indicador de 4px.
+                paddingBottom: '12px', 
             }}
         >
             {label}
             {isActive && (
                 <div 
                     className="absolute bottom-0 left-0 w-full h-1"
-                    style={{ backgroundColor: '#436086' }}
+                    // El color #436086 (Stockia Primary) es el correcto para la línea activa
+                    style={{ backgroundColor: '#436086' }} 
                 ></div>
             )}
         </NavLink>
@@ -92,24 +96,24 @@ export function TopBar() {
                 className="flex items-center justify-center border-b border-gray-100"
                 style={{ 
                     backgroundColor: STOCKIA_NEUTRAL_50,
-                    width: '100%',    // ✅ Ancho completo del contenedor
-                    height: '59px'    // ✅ Alto específico
+                    width: '100%', 
+                    height: '59px' 
                 }}
             >
                 {/* ✅ CONTENEDOR CENTRADO CON ANCHO ESPECÍFICO */}
                 <nav 
                     className="flex items-center"
                     style={{ 
-                        width: '601px',   // ✅ Ancho específico del panel de pestañas
+                        width: '601px', 
                         height: '100%',
-                        justifyContent: 'center', // ✅ Centrar las pestañas en el panel
+                        justifyContent: 'center', 
                     }}
                 >
                     {/* ✅ CONTENEDOR DE PESTAÑAS CON ANCHO ESPECÍFICO */}
                     <div 
                         className="flex"
                         style={{ 
-                            width: '324px',  // ✅ 108px × 3 pestañas = 324px
+                            width: '324px', 
                         }}
                     >
                         {MODULE_TABS.map((tab) => (
