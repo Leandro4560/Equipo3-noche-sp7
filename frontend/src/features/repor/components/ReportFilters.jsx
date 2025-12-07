@@ -1,107 +1,237 @@
-// frontend/src/features/repor/components/ReportFilters.jsx (VERSIÓN FINAL STOCKIA)
+// frontend/src/features/repor/components/ReportFilters.jsx (AJUSTE FINAL)
 
 import React, { useState } from 'react';
 import { Button } from '@/shared/components/ui/button';
 import { Input } from '@/shared/components/ui/input'; 
-import { Select } from '@/shared/components/ui/select'; // Usa el Select simple basado en <select>
+import { NativeSelect } from '@/shared/components/ui/native-select';
+import DateRangePicker from './DateRangePicker';
+import { Search, FileText, Download, X } from 'lucide-react';
 
-const ReportFilters = ({ onFiltersChange, onExport, isLoading }) => {
-  const [filters, setFilters] = useState({
-    actionType: 'Toda Actividad', 
-    user: '',
-    period: ''
-  });
+// 🛑 Definir el mapeo de los valores internos a las etiquetas de visualización
+const actionTypeLabels = {
+    'login': 'Inicio de Sesión',
+    'logout': 'Cierre de Sesión',
+    'create': 'Creación',
+    'update': 'Actualización',
+    'delete': 'Eliminación',
+    'view': 'Consulta',
+    'export': 'Exportación',
+    '': 'Toda Actividad', // Opcional, aunque el filtro vacío no se muestra
+};
 
-  const handleChange = (name, value) => {
-    const newFilters = { ...filters, [name]: value };
-    setFilters(newFilters);
-    onFiltersChange(newFilters);
-  };
-  
-  const handleInputChange = (e) => {
-    handleChange(e.target.name, e.target.value);
-  }
+const ReportFilters = ({ 
+    onFiltersChange = () => {}, 
+    onExport = () => {}, 
+    onGenerateReport = () => {},
+    isLoading = false 
+}) => {
+    // ... (resto del estado y funciones sin cambios) ...
 
-  // Estilo sutil de borde inferior de Stockia
-  const reportFilterStyle = {
-    borderBottom: '1px solid #E5E7EB',
-  };
+    const [filters, setFilters] = useState({
+        actionType: '',
+        user: '',
+        dateRange: null
+    });
 
-  return (
-    <div 
-      className="bg-white pb-6" // pt/pb ajustados para espaciado
-      style={reportFilterStyle}
-    >
-      <div className="flex items-center gap-4">
+    const handleChange = (name, value) => {
+        const newFilters = { ...filters, [name]: value };
+        setFilters(newFilters);
+        onFiltersChange(newFilters);
+    };
+    
+    const handleInputChange = (e) => {
+        handleChange(e.target.name, e.target.value);
+    };
+
+    const handleDateRangeChange = (dateRange) => {
+        handleChange('dateRange', dateRange);
+    };
+
+    const handleGenerateReport = () => {
+        onGenerateReport(filters);
+    };
+
+    const handleClearFilters = () => {
+        const clearedFilters = {
+            actionType: '',
+            user: '',
+            dateRange: null
+        };
+        setFilters(clearedFilters);
+        onFiltersChange(clearedFilters);
+    };
+
+    const isFilterApplied = () => {
+        return filters.actionType || filters.user || filters.dateRange;
+    };
+
+    const formatDateRangeForDisplay = (range) => {
+        if (!range || !range.from) return null;
         
-        {/* 1. Tipo de Acción */}
-        <div className="flex-none w-[180px]"> 
-          <label className="sr-only">Tipo de Acción</label>
-          <Select 
-            name="actionType"
-            value={filters.actionType}
-            onChange={handleInputChange}
-            // Altura 36px y text-sm (14px) según Figma
-            className="w-full h-9 border-gray-300 font-['Roboto_Flex'] text-sm"
-          >
-            <option value="Toda Actividad">Toda Actividad</option>
-            <option value="login">Inicio de Sesión</option>
-            <option value="update">Actualización</option>
-            <option value="create">Creación</option>
-          </Select>
-        </div>
+        const formatDate = (date) => date.toLocaleDateString('es-ES', {
+            day: '2-digit',
+            month: '2-digit'
+        });
 
-        {/* 2. Usuario */}
-        <div className="flex-none w-[220px] relative"> 
-          <label className="sr-only">Usuario</label>
-          {/* Ícono de Lupa (Search) */}
-          <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-          </svg>
-          <Input
-            type="text"
-            name="user"
-            placeholder="Encargado de Compras" 
-            value={filters.user}
-            onChange={handleInputChange}
-            className="w-full h-9 border-gray-300 pl-10 font-['Roboto_Flex'] text-sm"
-          />
-        </div>
+        if (range.to) {
+            return `${formatDate(range.from)} - ${formatDate(range.to)}`;
+        } else {
+            return formatDate(range.from);
+        }
+    };
+    
+    // 🛑 Nueva función para obtener la etiqueta del ActionType
+    const getActionTypeLabel = (value) => {
+        return actionTypeLabels[value] || value; // Retorna la etiqueta o el valor si no se encuentra
+    };
 
-        {/* 3. Selección de Periodo (Botón de Selección de Fecha) */}
-        <div className="flex-none w-[180px]"> 
-          <label className="sr-only">Selección de Periodo</label>
-          <Button 
-            className="bg-blue-600 hover:bg-blue-700 text-white font-['Roboto_Flex'] font-medium h-9 w-full"
-            onClick={() => console.log('Abrir selector de periodo')}
-          >
-            Seleccionar fecha
-          </Button>
-        </div>
-        
-        {/* Espaciador para empujar el botón "Ver Reporte" a la derecha */}
-        <div className="flex-grow" />
+    return (
+        <div className="bg-white border-b border-gray-200 pb-6">
+            <div className="flex flex-wrap items-center gap-4">
+                
+                {/* 1. Tipo de Acción */}
+                <div className="flex-none w-full sm:w-[180px]"> 
+                    <label className="sr-only">Tipo de Acción</label>
+                    <NativeSelect 
+                        name="actionType"
+                        value={filters.actionType}
+                        onChange={handleInputChange}
+                        className="w-full h-9 border-gray-300 font-['Roboto_Flex'] text-sm rounded-md"
+                    >
+                        <option value="">Toda Actividad</option>
+                        {/* Usamos las claves del mapeo como valores */}
+                        <option value="login">Inicio de Sesión</option> 
+                        <option value="logout">Cierre de Sesión</option>
+                        <option value="create">Creación</option>
+                        <option value="update">Actualización</option>
+                        <option value="delete">Eliminación</option>
+                        <option value="view">Consulta</option>
+                        <option value="export">Exportación</option>
+                    </NativeSelect>
+                </div>
 
-        {/* 4. Botón Ver Reporte */}
-        <div className="flex-none">
-          <Button 
-            variant="outline" 
-            className="text-gray-600 border-gray-300 hover:bg-gray-50 font-['Roboto_Flex'] font-medium h-9"
-            onClick={() => console.log("Ejecutar Ver Reporte")} 
-          >
-            Ver Reporte
-          </Button>
+                {/* 2. Usuario (SIN CAMBIOS) */}
+                <div className="flex-none w-full sm:w-[220px] relative"> 
+                    <label className="sr-only">Buscar Usuario</label>
+                    <Search className="h-4 w-4 absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" />
+                    <Input
+                        type="text"
+                        name="user"
+                        placeholder="Buscar por usuario..." 
+                        value={filters.user}
+                        onChange={handleInputChange}
+                        className="w-full h-9 border-gray-300 pl-10 font-['Roboto_Flex'] text-sm"
+                    />
+                </div>
+
+                {/* 3. Selector de Fecha (SIN CAMBIOS) */}
+                <div className="flex-none w-full sm:w-[220px]"> 
+                    <label className="sr-only">Selección de Periodo</label>
+                    <DateRangePicker
+                        selectedRange={filters.dateRange}
+                        onDateRangeChange={handleDateRangeChange}
+                    />
+                </div>
+                
+                {/* Espaciador y Botones (SIN CAMBIOS) */}
+                <div className="flex-grow hidden sm:block" />
+                
+                {/* 4. Botón Ver Reporte */}
+                <div className="flex-none w-full sm:w-auto">
+                    <Button 
+                        onClick={handleGenerateReport}
+                        disabled={isLoading}
+                        className="w-full sm:w-auto bg-blue-600 hover:bg-blue-700 text-white font-['Roboto_Flex'] font-medium h-9 min-w-[120px]"
+                    >
+                        {isLoading ? (
+                            <div className="flex items-center">
+                                <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
+                                Generando...
+                            </div>
+                        ) : (
+                            <>
+                                <FileText className="mr-2 h-4 w-4" />
+                                Ver Reporte
+                            </>
+                        )}
+                    </Button>
+                </div>
+                
+                {/* 5. Botón Exportar */}
+                <div className="flex-none w-full sm:w-auto">
+                    <Button 
+                        variant="outline"
+                        onClick={onExport} 
+                        disabled={isLoading || !isFilterApplied()}
+                        className="w-full sm:w-auto text-gray-600 border-gray-300 hover:bg-gray-50 font-['Roboto_Flex'] font-medium h-9 min-w-[100px]"
+                    >
+                        <Download className="mr-2 h-4 w-4" />
+                        Exportar
+                    </Button>
+                </div>
+
+                {/* 6. Botón Limpiar Filtros */}
+                {isFilterApplied() && (
+                    <div className="flex-none w-full sm:w-auto">
+                        <Button 
+                            variant="ghost"
+                            onClick={handleClearFilters}
+                            className="w-full sm:w-auto text-gray-500 hover:text-gray-700 font-['Roboto_Flex'] font-medium h-9"
+                        >
+                            <X className="mr-2 h-4 w-4" />
+                            Limpiar
+                        </Button>
+                    </div>
+                )}
+            </div>
+
+            {/* Indicador de filtros aplicados */}
+            {isFilterApplied() && (
+                <div className="mt-4 flex flex-wrap gap-2">
+                    <span className="text-xs font-medium text-gray-500 font-['Roboto_Flex']">
+                        Filtros aplicados:
+                    </span>
+                    
+                    {filters.actionType && (
+                        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800 font-['Roboto_Flex']">
+                            {/* 🛑 USAR LA FUNCIÓN getActionTypeLabel */}
+                            **Acción:** {getActionTypeLabel(filters.actionType)}
+                            <button
+                                onClick={() => handleChange('actionType', '')}
+                                className="ml-1 text-blue-600 hover:text-blue-800"
+                            >
+                                ×
+                            </button>
+                        </span>
+                    )}
+                    
+                    {filters.user && (
+                        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800 font-['Roboto_Flex']">
+                            **Usuario:** {filters.user}
+                            <button
+                                onClick={() => handleChange('user', '')}
+                                className="ml-1 text-green-600 hover:text-green-800"
+                            >
+                                ×
+                            </button>
+                        </span>
+                    )}
+                    
+                    {filters.dateRange && (
+                        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-purple-100 text-purple-800 font-['Roboto_Flex']">
+                            **Fecha:** {formatDateRangeForDisplay(filters.dateRange)}
+                            <button
+                                onClick={() => handleChange('dateRange', null)}
+                                className="ml-1 text-purple-600 hover:text-purple-800"
+                            >
+                                ×
+                            </button>
+                        </span>
+                    )}
+                </div>
+            )}
         </div>
-        
-        {/* Botón Exportar (Si es necesario, aunque en esta parte de Figma no está visible) */}
-        {/* <div className="flex-none">
-          <Button onClick={onExport} disabled={isLoading} className="bg-blue-600 h-9 ...">
-            Exportar
-          </Button>
-        </div> */}
-      </div>
-    </div>
-  );
+    );
 };
 
 export default ReportFilters;

@@ -1,118 +1,223 @@
 // frontend/src/features/repor/components/DateRangePicker.jsx
-import React, { useState } from 'react';
-import { Calendar } from 'lucide-react';
-import { twMerge } from 'tailwind-merge';
 
-const DateRangePicker = ({ 
-  placeholder = "Seleccionar periodo",
-  value,
-  onChange,
-  className,
-  disabled = false 
-}) => {
-  const [isOpen, setIsOpen] = useState(false);
-  const [startDate, setStartDate] = useState('');
-  const [endDate, setEndDate] = useState('');
+import React, { useState, useEffect } from 'react';
+import { Button } from '@/shared/components/ui/button';
+import { Calendar } from '@/shared/components/ui/calendar';
+import { CalendarDays, X } from 'lucide-react';
 
-  const handleApply = () => {
-    if (startDate && endDate) {
-      const formattedRange = `${startDate} - ${endDate}`;
-      onChange && onChange(formattedRange);
-      setIsOpen(false);
-    }
-  };
+// El valor hexadecimal del color Stockia Primary/600 es #4360B6
+const STOCKIA_PRIMARY_600 = '#4360B6';
+const STOCKIA_PRIMARY_700 = '#39539d'; // Tono un poco más oscuro para el hover, estimado.
 
-  const handleClear = () => {
-    setStartDate('');
-    setEndDate('');
-    onChange && onChange('');
-    setIsOpen(false);
-  };
+const DateRangePicker = ({ onDateRangeChange, selectedRange = null }) => {
+  const [isOpen, setIsOpen] = useState(false);
+  const [tempRange, setTempRange] = useState(selectedRange);
 
-  return (
-    <div className={twMerge("relative", className)}>
-      {/* Date Range Trigger Button */}
-      <button
-        type="button"
-        onClick={() => setIsOpen(!isOpen)}
-        disabled={disabled}
-        className="w-full h-10 px-3 pr-10 bg-white border border-gray-200 rounded-lg
-                 text-left text-base font-roboto-flex text-gray-700
-                 hover:border-gray-300 hover:bg-blue-50 
-                 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent
-                 disabled:bg-gray-50 disabled:cursor-not-allowed disabled:text-gray-400
-                 transition-all duration-200 flex items-center justify-between"
-      >
-        <span className={value ? "text-gray-900" : "text-gray-500"}>
-          {value || placeholder}
-        </span>
-        {/* 🔵 CALENDAR ICON WITH BLUE COLOR - MODIFICACIÓN PRINCIPAL */}
-        <Calendar className="w-4 h-4 text-blue-600 shrink-0" />
-      </button>
+  useEffect(() => {
+        setTempRange(selectedRange);
+   }, [selectedRange]);
 
-      {/* Dropdown Panel */}
-      {isOpen && (
-        <div className="absolute top-full left-0 mt-1 w-80 bg-white border border-gray-200 
-                      rounded-lg shadow-lg z-50 p-4">
-          <div className="space-y-4">
-            <h3 className="text-sm font-medium text-gray-800 font-roboto-flex">
-              Seleccionar Rango de Fechas
-            </h3>
-            
-            {/* Date Inputs */}
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <label className="block text-xs text-gray-600 font-roboto-flex mb-1">
-                  Fecha de Inicio
-                </label>
-                <input
-                  type="date"
-                  value={startDate}
-                  onChange={(e) => setStartDate(e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-200 rounded text-sm
-                           focus:outline-none focus:ring-2 focus:ring-blue-500"
-                />
-              </div>
-              <div>
-                <label className="block text-xs text-gray-600 font-roboto-flex mb-1">
-                  Fecha de Fin
-                </label>
-                <input
-                  type="date"
-                  value={endDate}
-                  onChange={(e) => setEndDate(e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-200 rounded text-sm
-                           focus:outline-none focus:ring-2 focus:ring-blue-500"
-                />
-              </div>
-            </div>
 
-            {/* Action Buttons */}
-            <div className="flex justify-end gap-2 pt-2 border-t border-gray-100">
-              <button
-                type="button"
-                onClick={handleClear}
-                className="px-3 py-1.5 text-sm text-gray-600 hover:text-gray-800 
-                         font-roboto-flex transition-colors"
-              >
-                Limpiar
-              </button>
-              <button
-                type="button"
-                onClick={handleApply}
-                disabled={!startDate || !endDate}
-                className="px-4 py-1.5 bg-blue-600 text-white text-sm font-medium 
-                         rounded hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed
-                         font-roboto-flex transition-colors"
-              >
-                Aplicar
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-    </div>
-  );
+  const presetRanges = [
+    {
+      label: 'Últimos 7 días',
+      getValue: () => ({
+        from: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000),
+        to: new Date()
+      })
+    },
+    {
+      label: 'Últimos 30 días',
+      getValue: () => ({
+        from: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000),
+        to: new Date()
+      })
+    },
+    {
+      label: 'Este mes',
+      getValue: () => {
+        const now = new Date();
+        return {
+          from: new Date(now.getFullYear(), now.getMonth(), 1),
+          to: new Date(now.getFullYear(), now.getMonth() + 1, 0)
+        };
+      }
+    },
+    {
+      label: 'Mes anterior',
+      getValue: () => {
+        const now = new Date();
+        return {
+          from: new Date(now.getFullYear(), now.getMonth() - 1, 1),
+          to: new Date(now.getFullYear(), now.getMonth(), 0)
+        };
+      }
+    }
+  ];
+
+  const formatDateRange = (range) => {
+    if (!range || !range.from) return 'Seleccionar fecha';
+    
+    const formatDate = (date) => date.toLocaleDateString('es-ES', {
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric'
+    });
+
+    if (range.to) {
+      return `${formatDate(range.from)} - ${formatDate(range.to)}`;
+    } else {
+      return formatDate(range.from);
+    }
+  };
+
+  const handlePresetClick = (preset) => {
+    const range = preset.getValue();
+    setTempRange(range);
+  };
+
+  const handleApply = () => {
+    onDateRangeChange(tempRange);
+    setIsOpen(false);
+  };
+
+  const handleCancel = () => {
+    setTempRange(selectedRange); 
+    setIsOpen(false);
+  };
+
+  const handleClear = () => {
+    setTempRange(null);
+    onDateRangeChange(null);
+    setIsOpen(false);
+  };
+
+  return (
+    <>
+      {/* 1. BOTÓN PRINCIPAL (AHORA USANDO ESTILO DE LÍNEA PARA FORZAR EL COLOR AZUL) */}
+      <Button
+        onClick={() => setIsOpen(true)}
+        className="w-full sm:w-auto justify-start h-9 text-white font-['Roboto_Flex']" 
+        style={{ 
+            backgroundColor: STOCKIA_PRIMARY_600,
+            // Nota: El color hover no se puede aplicar con un simple 'style'
+        }}
+      >
+        <CalendarDays className="mr-2 h-4 w-4" />
+        {formatDateRange(selectedRange)}
+      </Button>
+
+      {/* 2. MODAL (Renderizado Condicional) */}
+      {isOpen && (
+        <div 
+          className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) handleCancel();
+          }}
+        >
+          <div 
+                className="bg-white rounded-lg shadow-lg w-full max-w-4xl max-h-[90vh] overflow-y-auto"
+                onClick={(e) => e.stopPropagation()}
+            >
+            {/* Header */}
+            <div className="flex items-center justify-between p-6 border-b">
+              <h3 className="text-lg font-semibold font-['Roboto_Flex']">
+                Seleccionar Rango de Fechas
+              </h3>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={handleCancel}
+                className="h-8 w-8 p-0"
+              >
+                <X className="h-4 w-4" />
+              </Button>
+            </div>
+
+            {/* Content */}
+            <div className="p-6">
+              <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                {/* Presets (Botones Ghost) */}
+                <div className="space-y-2">
+                  <h4 className="font-medium text-sm font-['Roboto_Flex'] text-gray-700">
+                    Rangos Predefinidos
+                  </h4>
+                  <div className="space-y-1">
+                    {presetRanges.map((preset, index) => (
+                      <Button
+                        key={index}
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => handlePresetClick(preset)}
+                        className="w-full justify-start font-normal text-left h-8 font-['Roboto_Flex'] hover:bg-gray-100"
+                      >
+                        {preset.label}
+                      </Button>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Calendar */}
+                <div className="lg:col-span-2">
+                  <h4 className="font-medium text-sm font-['Roboto_Flex'] text-gray-700 mb-3">
+                    Selección Personalizada
+                  </h4>
+                  <Calendar
+                    mode="range"
+                    selected={tempRange}
+                    onSelect={setTempRange}
+                    numberOfMonths={2}
+                    className="rounded-md border"
+                  />
+                </div>
+              </div>
+
+              {/* Selected Range Display */}
+              {tempRange && (
+                <div className="mt-4 p-3 bg-gray-50 rounded-md">
+                  <p className="text-sm font-['Roboto_Flex'] text-gray-600">
+                    <span className="font-medium">Rango seleccionado:</span>{' '}
+                    {formatDateRange(tempRange)}
+                  </p>
+                </div>
+              )}
+            </div>
+
+            {/* Footer */}
+            <div className="flex items-center justify-between p-6 border-t bg-gray-50">
+              {/* Botón Limpiar (Outline o Ghost) */}
+              <Button
+                variant="outline"
+                onClick={handleClear}
+                className="font-['Roboto_Flex'] text-gray-700 border-gray-300 hover:bg-gray-100"
+              >
+                Limpiar
+              </Button>
+              <div className="space-x-2">
+                {/* Botón Cancelar (Outline) */}
+                <Button
+                  variant="outline"
+                  onClick={handleCancel}
+                  className="font-['Roboto_Flex'] text-gray-700 border-gray-300 hover:bg-gray-100"
+                >
+                  Cancelar
+                </Button>
+                {/* Botón Aplicar (AHORA USANDO ESTILO DE LÍNEA) */}
+                <Button
+                  onClick={handleApply}
+                  className="font-['Roboto_Flex'] text-white" 
+                    style={{ backgroundColor: STOCKIA_PRIMARY_600 }}
+                  disabled={!tempRange || !tempRange.from || !tempRange.to}
+                >
+                  Aplicar
+                </Button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+    </>
+  );
 };
 
 export default DateRangePicker;

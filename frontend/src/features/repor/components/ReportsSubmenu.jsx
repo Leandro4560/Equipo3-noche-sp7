@@ -1,4 +1,4 @@
-// frontend/src/features/reports/ReportSubMenu.jsx
+// frontend/src/features/repor/components/ReportsSubmenu.jsx
 
 import React from 'react';
 import { NavLink } from 'react-router-dom';
@@ -15,7 +15,7 @@ const reportItems = [
     // Nota: El último ítem 'Exportaciones' no está visible completamente, lo omitimos por ahora.
 ];
 
-export const ReportSubMenu = () => {
+const ReportsSubmenu = () => {
     return (
         // Panel izquierdo fijo con ancho de 250px
         <div className="w-[250px] border-r border-gray-200 bg-white p-4 flex flex-col min-h-full">
@@ -52,3 +52,6 @@ export const ReportSubMenu = () => {
         </div>
     );
 };
+
+// ✅ CORRECCIÓN: Cambiado de "export const ReportSubMenu" a "export default"
+export default ReportsSubmenu;
