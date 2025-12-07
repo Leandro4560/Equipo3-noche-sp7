@@ -1,4 +1,3 @@
-// frontend/src/infrastructure/router/routes.config.jsx
 // frontend/src/router.jsx (AJUSTADO)
 
 import React from 'react';

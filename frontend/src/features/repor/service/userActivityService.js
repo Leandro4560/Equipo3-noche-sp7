@@ -1,17 +1,12 @@
-// ✅ Import corregido - default export
+// frontend/src/features/repor/service/userActivityService.js
+
 import apiClient from '@/shared/services/apiClient';
 
 const BASE_URL = '/api/reports/user-activity';
 
 export const userActivityService = {
-  /**
-   * Obtiene actividades de usuario SIN paginación
-   * @param {Object} params - Parámetros de filtrado
-   * @returns {Promise} Promesa con los datos de actividad
-   */
   async getUserActivity(params = {}) {
     try {
-      // Construir query string con filtros (sin paginación)
       const queryParams = new URLSearchParams();
       
       if (params.userId) queryParams.append('userId', params.userId);
@@ -24,23 +19,14 @@ export const userActivityService = {
       const url = queryString ? `${BASE_URL}?${queryString}` : BASE_URL;
 
       const response = await apiClient.get(url);
-
-      // Retornamos directamente el array de datos, sin estructura de paginación
       return response.data || [];
       
     } catch (error) {
       console.error('Error fetching user activity:', error);
-      
-      // En caso de error, retornamos datos mock para desarrollo
       return this.getMockUserActivity();
     }
   },
 
-  /**
-   * Exporta actividades de usuario a PDF
-   * @param {Object} params - Parámetros de filtrado para exportación
-   * @returns {Promise} Promesa con el archivo PDF
-   */
   async exportUserActivityToPDF(params = {}) {
     try {
       const queryParams = new URLSearchParams();
@@ -66,84 +52,78 @@ export const userActivityService = {
     }
   },
 
-  /**
-   * Obtiene estadísticas de actividad de usuario
-   * @param {Object} params - Parámetros de filtrado
-   * @returns {Promise} Promesa con estadísticas
-   */
-  async getUserActivityStats(params = {}) {
-    try {
-      const queryParams = new URLSearchParams();
-      
-      if (params.startDate) queryParams.append('startDate', params.startDate);
-      if (params.endDate) queryParams.append('endDate', params.endDate);
-      if (params.userId) queryParams.append('userId', params.userId);
-
-      const queryString = queryParams.toString();
-      const url = queryString ? `${BASE_URL}/stats?${queryString}` : `${BASE_URL}/stats`;
-
-      const response = await apiClient.get(url);
-      return response.data;
-      
-    } catch (error) {
-      console.error('Error fetching user activity stats:', error);
-      return this.getMockStats();
-    }
-  },
-
-  /**
-   * Datos mock para desarrollo (sin paginación)
-   * @returns {Array} Array de actividades mock
-   */
+  // ✅ DATOS MOCK CORREGIDOS para coincidir con la estructura esperada en la tabla
   getMockUserActivity() {
     return [
       {
         id: 1,
-        timestamp: "2024-01-15 14:30:25",
-        actionType: "Inicio de Sesión",
-        userEmail: "juan.perez@email.com",
+        timestamp: "2024-01-15T14:30:25",
+        actionType: "login",
+        user: {
+          name: "Juan Pérez",
+          role: "Administrador"
+        },
         actionDescription: "Usuario inició sesión en el sistema",
-        sessionStatus: "Activo",
+        sessionStatus: "active",
       },
       {
         id: 2,
-        timestamp: "2024-01-15 14:25:10", 
-        actionType: "Creación",
-        userEmail: "maria.gonzalez@email.com",
-        actionDescription: "Creó nuevo producto: Laptop Dell",
-        sessionStatus: "Activo",
+        timestamp: "2024-01-15T14:25:10", 
+        actionType: "create",
+        user: {
+          name: "María González",
+          role: "Vendedor"
+        },
+        actionDescription: "Creó nuevo producto: Laptop Dell XPS 13",
+        sessionStatus: "active",
       },
       {
         id: 3,
-        timestamp: "2024-01-15 14:20:45",
-        actionType: "Actualización",
-        userEmail: "carlos.rodriguez@email.com", 
-        actionDescription: "Actualizó inventario del producto ID: 1234",
-        sessionStatus: "Inactivo",
+        timestamp: "2024-01-15T14:20:45",
+        actionType: "update",
+        user: {
+          name: "Carlos Rodríguez",
+          role: "Supervisor"
+        },
+        actionDescription: "Actualizó inventario del producto ID: 1234 - Cantidad: 25 unidades",
+        sessionStatus: "inactive",
       },
       {
         id: 4,
-        timestamp: "2024-01-15 14:15:30",
-        actionType: "Eliminación",
-        userEmail: "ana.martinez@email.com",
-        actionDescription: "Eliminó producto: Mouse Inalámbrico",
-        sessionStatus: "Activo",
+        timestamp: "2024-01-15T14:15:30",
+        actionType: "delete",
+        user: {
+          name: "Ana Martínez",
+          role: "Administrador"
+        },
+        actionDescription: "Eliminó producto: Mouse Inalámbrico Logitech MX",
+        sessionStatus: "active",
       },
       {
         id: 5,
-        timestamp: "2024-01-15 14:10:15",
-        actionType: "Cierre de Sesión", 
-        userEmail: "pedro.lopez@email.com",
+        timestamp: "2024-01-15T14:10:15",
+        actionType: "login", 
+        user: {
+          name: "Pedro López",
+          role: "Vendedor"
+        },
         actionDescription: "Usuario cerró sesión correctamente",
-        sessionStatus: "Inactivo",
+        sessionStatus: "inactive",
+      },
+      {
+        id: 6,
+        timestamp: "2024-01-15T14:05:00",
+        actionType: "view",
+        user: {
+          name: "Laura Silva",
+          role: "Supervisor"
+        },
+        actionDescription: "Consultó reporte de ventas del mes",
+        sessionStatus: "active",
       }
     ];
   },
 
-  /**
-   * Estadísticas mock para desarrollo
-   * @returns {Object} Objeto con estadísticas mock
-   */
   getMockStats() {
     return {
       totalActivities: 150,

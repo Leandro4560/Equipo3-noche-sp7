@@ -1,28 +1,73 @@
-// frontend/src/features/repor/pages/ReportsPage.jsx
+// frontend/src/features/reports/pages/ReportsPage.jsx (AJUSTADO)
 
 import React from 'react';
-import { Outlet } from 'react-router-dom'; 
-import ReportsSubmenu from '../components/ReportsSubmenu'; 
+import ReportsSubmenu from '../components/ReportsSubmenu';
+import UserActivityTable from '../components/UserActivityTable';
+import ReportFilters from '../components/ReportFilters';
+// Asume que useReportData/useReportFilters existen
+// import { useReportData } from '../hooks/useReportData';
+// import { useReportFilters } from '../hooks/useReportFilters'; 
+// ... (mantiene las funciones de filtros y exportación)
 
 const ReportsPage = () => {
-    
-    return (
-        // Contenedor principal del módulo Reportes: flex para alinear Submenú y Contenido.
-        <div className="flex w-full h-full bg-white">
-            
-            {/* 1. SUBMENU DE REPORTES (Columna izquierda) */}
-            <ReportsSubmenu /> 
-            
-            {/* 2. ÁREA PRINCIPAL DEL REPORTE */}
-            {/* Usamos flex-col y flex-1 para que ocupe el espacio restante y el contenido fluya */}
-            <div className="flex flex-col flex-1 overflow-y-auto">
-                
-                {/* El Outlet renderiza UserActivityReportPage */}
-                <Outlet /> 
+  // Asume que useReportFilters/useReportData están definidos
+  const filters = {}; // Placeholder
+  const isLoading = false; // Placeholder
+  const data = []; // Placeholder
 
+  // ... (mantiene las funciones handleFiltersChange y handleExport)
+
+  return (
+    // IMPORTANTE: Ahora ReportsPage actúa como el contenido de la página.
+    // Usamos flex para poner el Submenú y el área del reporte lado a lado.
+    <div className="flex w-full h-full bg-white"> 
+      
+      {/* 1. SUBMENU DE REPORTES (Columna de Sub-Navegación) */}
+      {/* width fijo de 250px */}
+      <ReportsSubmenu /> 
+      
+      {/* 2. ÁREA DE VISUALIZACIÓN DEL REPORTE (El contenido principal) */}
+      <div className="flex-1 overflow-y-auto">
+        
+        {/* Header (Mantiene el mismo estilo y contenido que definiste) */}
+        <div className="px-6 py-6 border-b border-gray-100 bg-gray-50"> 
+          <div className="flex items-center justify-between">
+            <div>
+              <h1 
+                className="text-gray-800 font-roboto-flex font-semibold"
+                style={{ fontSize: '30px', fontWeight: 600 }}
+              >
+                Reportes del Sistema
+              </h1>
+              <p 
+                className="text-gray-600 font-roboto-flex mt-1"
+                style={{ fontSize: '14px', fontWeight: 400 }}
+              >
+                Analiza y monitorea las actividades del sistema
+              </p>
             </div>
+          </div>
         </div>
-    );
+
+        {/* Main Content (Se mantiene el padding vertical que solía tener la página) */}
+        <div className="space-y-6 p-6"> 
+          {/* Filters */}
+          <ReportFilters 
+            onFiltersChange={() => {}}
+            onExport={() => {}}
+            isLoading={isLoading}
+          />
+
+          {/* Activity Table - SIN PAGINACIÓN */}
+          <UserActivityTable 
+            activityData={data || []}
+            isLoading={isLoading}
+            filters={filters}
+          />
+        </div>
+      </div>
+    </div>
+  );
 };
 
 export default ReportsPage;

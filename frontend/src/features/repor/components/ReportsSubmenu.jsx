@@ -1,57 +1,69 @@
-// frontend/src/features/repor/components/ReportsSubmenu.jsx
+// frontend/src/features/repor/pages/ReportsPage.jsx
 
 import React from 'react';
-import { NavLink } from 'react-router-dom';
-import { BarChart3, ListChecks, ShoppingCart, Package, Users, LineChart, Calendar } from 'lucide-react';
+import ReportsSubmenu from '../components/ReportsSubmenu'; // Tu Submenú de Reportes
+import UserActivityTable from '../components/UserActivityTable'; // Asume que existe
+import ReportFilters from '../components/ReportFilters'; // Asume que existe
+// ... (imports de hooks si los tienes)
 
-const reportItems = [
-    // El ítem activo en el diseño
-    { name: 'Actividad de Usuarios', description: 'Registros de acciones del sistema', icon: ListChecks, to: '/reports/user-activity' },
-    { name: 'Reporte de Ventas', description: 'Análisis de transacciones', icon: ShoppingCart, to: '/reports/sales' },
-    { name: 'Reporte de Productos', description: 'Inventario y movimientos', icon: Package, to: '/reports/products' },
-    { name: 'Reporte de Clientes', description: 'Base de datos de Clientes', icon: Users, to: '/reports/clients' },
-    { name: 'Analíticas', description: 'Métricas y estadísticas', icon: LineChart, to: '/reports/analytics' },
-    { name: 'Reporte Mensual', description: 'Resumen del periodo', icon: Calendar, to: '/reports/monthly' },
-    // Nota: El último ítem 'Exportaciones' no está visible completamente, lo omitimos por ahora.
-];
+const ReportsPage = () => {
+    // Estas son variables dummy; reemplázalas con tus hooks reales (useReportFilters, useReportData)
+    const filters = {}; 
+    const isLoading = false; 
+    const data = []; 
 
-const ReportsSubmenu = () => {
+    // Funciones dummy; reemplázalas con tus funciones reales
+    const handleFiltersChange = () => {};
+    const handleExport = () => {};
+
     return (
-        // Panel izquierdo fijo con ancho de 250px
-        <div className="w-[250px] border-r border-gray-200 bg-white p-4 flex flex-col min-h-full">
+        // Contenedor interno: usa flex para alinear el Submenú y el Contenido de la Tabla
+        // Nota: Eliminamos el h-screen para que se ajuste al contenedor del AppLayout
+        <div className="flex w-full h-full bg-white">
             
-            {/* Título de la Sección */}
-            <div className="mb-6 pb-2 border-b border-gray-200">
-                <div className="flex items-center text-sm font-semibold text-gray-700">
-                    <BarChart3 className="w-5 h-5 mr-2 text-primary-600" />
-                    Reportes
+            {/* 1. SUBMENU DE REPORTES (Columna izquierda de esta vista) */}
+            <ReportsSubmenu /> 
+            
+            {/* 2. ÁREA PRINCIPAL DEL REPORTE */}
+            <div className="flex-1 overflow-y-auto">
+                
+                {/* Header de la Página de Reportes */}
+                <div className="px-6 py-6 border-b border-gray-100 bg-gray-50">
+                    <div className="flex items-center justify-between">
+                        <div>
+                            <h1 
+                                className="text-gray-800 font-roboto-flex font-semibold"
+                                style={{ fontSize: '30px', fontWeight: 600 }}
+                            >
+                                Reportes del Sistema
+                            </h1>
+                            <p 
+                                className="text-gray-600 font-roboto-flex mt-1"
+                                style={{ fontSize: '14px', fontWeight: 400 }}
+                            >
+                                Analiza y monitorea las actividades del sistema
+                            </p>
+                        </div>
+                    </div>
                 </div>
-                <p className="text-xs text-gray-500 mt-1">
-                    Sistema de análisis
-                </p>
-            </div>
 
-            {/* Ítems del Sub-menú */}
-            <nav className="space-y-4">
-                {reportItems.map((item) => (
-                    <NavLink
-                        key={item.name}
-                        to={item.to}
-                        // La clase 'isActive' maneja el estilo del ítem activo (Actividad de Usuarios)
-                        className={({ isActive }) => `block p-2 rounded-md transition-colors ${
-                            isActive
-                                ? 'bg-[#F4F5F7] text-gray-800 border-l-4 border-l-[#436086]' // Fondo Gris, Borde Izquierdo Azul Activo
-                                : 'text-gray-600 hover:bg-gray-50'
-                        }`}
-                    >
-                        <div className="text-sm font-medium leading-tight">{item.name}</div>
-                        <p className="text-xs text-gray-400 mt-0.5">{item.description}</p>
-                    </NavLink>
-                ))}
-            </nav>
+                {/* Main Content (Filtros y Tabla) */}
+                <div className="space-y-6 p-6">
+                    <ReportFilters 
+                        onFiltersChange={handleFiltersChange}
+                        onExport={handleExport}
+                        isLoading={isLoading}
+                    />
+
+                    <UserActivityTable 
+                        activityData={data || []}
+                        isLoading={isLoading}
+                        filters={filters}
+                    />
+                </div>
+            </div>
         </div>
     );
 };
 
-// ✅ CORRECCIÓN: Cambiado de "export const ReportSubMenu" a "export default"
-export default ReportsSubmenu;
+export default ReportsPage;

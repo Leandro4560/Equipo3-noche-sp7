@@ -6,8 +6,8 @@ import { userActivityService } from '../service/userActivityService';
 
 // Definición de la configuración de paginación
 const INITIAL_PAGINATION = {
-    page: 1, // La API de paginación casi siempre usa base 1 para el frontend
-    size: 10 // Número de elementos por página (configurable)
+    page: 1,
+    size: 10
 };
 
 export const useUserActivity = () => {
@@ -23,7 +23,7 @@ export const useUserActivity = () => {
     // 2. Estado de Paginación (manejo separado)
     const [pagination, setPagination] = useState(INITIAL_PAGINATION);
 
-    // 3. Ejecución de la Consulta con Filtros y Paginación
+    // 3. Ejecución de la Consulta con Filtros
     const {
         data,
         isLoading,
@@ -31,13 +31,8 @@ export const useUserActivity = () => {
         error,
         refetch
     } = useQuery({
-        // La queryKey debe cambiar si los filtros o la página cambian
-        queryKey: ['userActivity', filters, pagination.page, pagination.size], 
-        queryFn: () => userActivityService.getUserActivity({
-            ...filters,
-            page: pagination.page, // 🎯 Parámetro clave: página actual
-            size: pagination.size  // 🎯 Parámetro clave: tamaño de página
-        }),
+        queryKey: ['userActivity', filters], // Removido pagination ya que no se usa
+        queryFn: () => userActivityService.getUserActivity(filters),
         enabled: true,
         staleTime: 5 * 60 * 1000,
         cacheTime: 10 * 60 * 1000,
@@ -46,32 +41,13 @@ export const useUserActivity = () => {
 
     // --- Funciones de Control ---
 
-    // Función para actualizar filtros o paginación (unificada)
     const updateFilters = (newFilters) => {
-        // Verificar si la actualización incluye parámetros de paginación
-        if (newFilters.page !== undefined || newFilters.size !== undefined) {
-            setPagination(prev => ({
-                ...prev,
-                page: newFilters.page !== undefined ? newFilters.page : prev.page,
-                size: newFilters.size !== undefined ? newFilters.size : prev.size,
-            }));
-            // Si solo es paginación, no actualizamos el estado de `filters`
-            delete newFilters.page;
-            delete newFilters.size;
-        }
-
-        // Si hay otros filtros (no de paginación), actualizar el estado de `filters`
-        if (Object.keys(newFilters).length > 0) {
-            // Cuando se aplica un nuevo filtro, volvemos a la página 1.
-            setPagination(prev => ({ ...prev, page: 1 })); 
-            setFilters(prev => ({
-                ...prev,
-                ...newFilters
-            }));
-        }
+        setFilters(prev => ({
+            ...prev,
+            ...newFilters
+        }));
     };
 
-    // Función para limpiar filtros
     const clearFilters = () => {
         setFilters({
             userId: '',
@@ -80,16 +56,12 @@ export const useUserActivity = () => {
             endDate: '',
             user: ''
         });
-        setPagination(INITIAL_PAGINATION); // Resetear paginación también
     };
 
-    // Función para exportar a PDF (Lógica de descarga intacta)
     const exportToPDF = async (exportFilters = filters) => {
         try {
-            // Nota: Aquí no se envían los parámetros de paginación (page, size)
             const response = await userActivityService.exportUserActivityToPDF(exportFilters);
             
-            // Crear blob y descargar archivo (omitiendo detalle del DOM para brevedad)
             const blob = new Blob([response.data], { type: 'application/pdf' });
             const url = window.URL.createObjectURL(blob);
             const link = document.createElement('a');
@@ -107,15 +79,14 @@ export const useUserActivity = () => {
         }
     };
 
-    // Estructura de datos de salida esperada para el componente UserActivityTable:
-    // { data: [...actividades], currentPage: 1, totalPages: 10, totalElements: 100 }
+    // ✅ CORRECCIÓN PRINCIPAL: El servicio retorna un array directo, no un objeto
     const formattedData = {
-        activityData: data?.data || [], // Asumiendo que el cuerpo de la respuesta es { data: [...], pagination: {...} }
+        activityData: data || [], // data ya es el array directamente
         pagination: {
-            currentPage: data?.pagination?.page || INITIAL_PAGINATION.page,
-            totalPages: data?.pagination?.totalPages || 1,
-            totalElements: data?.pagination?.totalElements || 0,
-            pageSize: pagination.size
+            currentPage: 1,
+            totalPages: 1,
+            totalElements: data?.length || 0,
+            pageSize: data?.length || 0
         }
     };
 
@@ -124,7 +95,7 @@ export const useUserActivity = () => {
         isLoading,
         isError,
         error,
-        filters: { ...filters, ...pagination }, // Devolvemos filtros + paginación juntos
+        filters,
         updateFilters,
         clearFilters,
         exportToPDF,

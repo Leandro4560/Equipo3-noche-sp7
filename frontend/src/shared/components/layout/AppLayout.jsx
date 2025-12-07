@@ -2,27 +2,26 @@
 
 import React from 'react';
 import { Outlet } from 'react-router-dom';
-// NO importamos TopBar
-import { Sidebar } from './Sidebar'; 
+import { TopBar } from './TopBar'; // Tu TopBar actualizado
+import { Sidebar } from './Sidebar'; // El Sidebar Global (con el logo)
 
 export function AppLayout() {
     return (
-        // Contenedor principal: h-screen (Toda la altura)
+        // Contenedor principal: Ocupa toda la pantalla y usa flex para Sidebar y Contenido.
         <div className="flex h-screen overflow-hidden">
             
-            {/* 1. BARRA LATERAL GLOBAL */}
+            {/* 1. BARRA LATERAL GLOBAL (Stockia Logo, Menú Principal) */}
             <Sidebar /> 
 
             {/* 2. ÁREA DE CONTENIDO (TopBar + Main Content) */}
             <div className="flex flex-col flex-1 overflow-auto">
                 
-                {/* 🛑 ¡ELIMINADO! Esto causaba el conflicto de altura
+                {/* A. TopBar (Con el título de DESARROLLO, Notificaciones, etc.) */}
                 <TopBar />
-                */}
 
                 {/* B. Contenido de la Ruta */}
-                {/* Usa flex-1 para ocupar toda la altura restante debajo de donde iría el TopBar */}
                 <main className="flex-1 bg-gray-50 overflow-y-auto">
+                    {/* El Outlet renderiza el componente de la ruta, en este caso, ReportsPage */}
                     <Outlet /> 
                 </main>
             </div>
