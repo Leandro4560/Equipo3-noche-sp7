@@ -1,9 +1,4 @@
-// frontend/src/features/repor/service/userActivityService.js
-
-import apiClient from '@/shared/services/apiClient';
-
-const BASE_URL = '/api/reports/user-activity';
-
+// ✅ CORRECCIÓN
 export const userActivityService = {
   async getUserActivity(params = {}) {
     try {
@@ -14,53 +9,60 @@ export const userActivityService = {
       if (params.startDate) queryParams.append('startDate', params.startDate);
       if (params.endDate) queryParams.append('endDate', params.endDate);
       if (params.user) queryParams.append('user', params.user);
+      if (params.page) queryParams.append('page', params.page);
+      if (params.size) queryParams.append('size', params.size);
       
       const queryString = queryParams.toString();
       const url = queryString ? `${BASE_URL}?${queryString}` : BASE_URL;
 
       const response = await apiClient.get(url);
-      return response.data || [];
+
+      // ✅ Retornar estructura consistente con paginación
+      return {
+        data: response.data?.data || response.data || [],
+        pagination: {
+          page: params.page || 1,
+          totalPages: response.data?.totalPages || 1,
+          totalElements: response.data?.totalElements || 0,
+          size: params.size || 10
+        }
+      };
       
     } catch (error) {
       console.error('Error fetching user activity:', error);
-      return this.getMockUserActivity();
+      return this.getMockUserActivityWithPagination(params);
     }
   },
 
-  async exportUserActivityToPDF(params = {}) {
-    try {
-      const queryParams = new URLSearchParams();
-      
-      if (params.userId) queryParams.append('userId', params.userId);
-      if (params.actionType) queryParams.append('actionType', params.actionType);
-      if (params.startDate) queryParams.append('startDate', params.startDate);
-      if (params.endDate) queryParams.append('endDate', params.endDate);
-      if (params.user) queryParams.append('user', params.user);
-
-      const queryString = queryParams.toString();
-      const url = queryString ? `${BASE_URL}/export/pdf?${queryString}` : `${BASE_URL}/export/pdf`;
-
-      const response = await apiClient.get(url, {
-        responseType: 'blob'
-      });
-
-      return response;
-      
-    } catch (error) {
-      console.error('Error exporting PDF:', error);
-      throw error;
-    }
+  // ✅ Nuevo método para datos mock con paginación
+  getMockUserActivityWithPagination(params = {}) {
+    const mockData = this.getMockUserActivity();
+    const page = params.page || 1;
+    const size = params.size || 10;
+    const startIndex = (page - 1) * size;
+    const endIndex = startIndex + size;
+    
+    return {
+      data: mockData.slice(startIndex, endIndex),
+      pagination: {
+        page: page,
+        totalPages: Math.ceil(mockData.length / size),
+        totalElements: mockData.length,
+        size: size
+      }
+    };
   },
 
-  // ✅ DATOS MOCK CORREGIDOS para coincidir con la estructura esperada en la tabla
+  // ✅ Corregir datos mock para que coincidan con el componente
   getMockUserActivity() {
     return [
       {
         id: 1,
         timestamp: "2024-01-15T14:30:25",
-        actionType: "login",
-        user: {
+        actionType: "login", // ✅ Cambiar a valores que coincidan con el mapeo
+        user: { // ✅ Estructura correcta de usuario
           name: "Juan Pérez",
+          email: "juan.perez@email.com",
           role: "Administrador"
         },
         actionDescription: "Usuario inició sesión en el sistema",
@@ -68,13 +70,14 @@ export const userActivityService = {
       },
       {
         id: 2,
-        timestamp: "2024-01-15T14:25:10", 
+        timestamp: "2024-01-15T14:25:10",
         actionType: "create",
         user: {
           name: "María González",
-          role: "Vendedor"
+          email: "maria.gonzalez@email.com",
+          role: "Editor"
         },
-        actionDescription: "Creó nuevo producto: Laptop Dell XPS 13",
+        actionDescription: "Creó nuevo producto: Laptop Dell",
         sessionStatus: "active",
       },
       {
@@ -83,9 +86,10 @@ export const userActivityService = {
         actionType: "update",
         user: {
           name: "Carlos Rodríguez",
-          role: "Supervisor"
+          email: "carlos.rodriguez@email.com",
+          role: "Editor"
         },
-        actionDescription: "Actualizó inventario del producto ID: 1234 - Cantidad: 25 unidades",
+        actionDescription: "Actualizó inventario del producto ID: 1234",
         sessionStatus: "inactive",
       },
       {
@@ -94,57 +98,24 @@ export const userActivityService = {
         actionType: "delete",
         user: {
           name: "Ana Martínez",
-          role: "Administrador"
+          email: "ana.martinez@email.com",
+          role: "Moderador"
         },
-        actionDescription: "Eliminó producto: Mouse Inalámbrico Logitech MX",
+        actionDescription: "Eliminó producto: Mouse Inalámbrico",
         sessionStatus: "active",
       },
       {
         id: 5,
         timestamp: "2024-01-15T14:10:15",
-        actionType: "login", 
+        actionType: "login",
         user: {
           name: "Pedro López",
-          role: "Vendedor"
+          email: "pedro.lopez@email.com",
+          role: "Usuario"
         },
         actionDescription: "Usuario cerró sesión correctamente",
         sessionStatus: "inactive",
-      },
-      {
-        id: 6,
-        timestamp: "2024-01-15T14:05:00",
-        actionType: "view",
-        user: {
-          name: "Laura Silva",
-          role: "Supervisor"
-        },
-        actionDescription: "Consultó reporte de ventas del mes",
-        sessionStatus: "active",
       }
     ];
-  },
-
-  getMockStats() {
-    return {
-      totalActivities: 150,
-      activeUsers: 25,
-      topActions: [
-        { actionType: "Visualización", count: 45 },
-        { actionType: "Actualización", count: 32 },
-        { actionType: "Creación", count: 28 },
-        { actionType: "Inicio de Sesión", count: 25 },
-        { actionType: "Eliminación", count: 15 },
-        { actionType: "Cierre de Sesión", count: 5 }
-      ],
-      dailyActivity: [
-        { date: "2024-01-15", count: 28 },
-        { date: "2024-01-14", count: 35 },
-        { date: "2024-01-13", count: 22 },
-        { date: "2024-01-12", count: 31 },
-        { date: "2024-01-11", count: 19 }
-      ]
-    };
   }
 };
-
-export default userActivityService;

@@ -1,69 +1,75 @@
-// frontend/src/features/repor/pages/ReportsPage.jsx
+// frontend/src/features/repor/components/ReportsSubmenu.jsx
 
 import React from 'react';
-import ReportsSubmenu from '../components/ReportsSubmenu'; // Tu Submenú de Reportes
-import UserActivityTable from '../components/UserActivityTable'; // Asume que existe
-import ReportFilters from '../components/ReportFilters'; // Asume que existe
-// ... (imports de hooks si los tienes)
+import { NavLink } from 'react-router-dom';
+import { Home, ShoppingCart, Package, Percent, BrainCircuit, FileText, Users, Truck, UserCog, Settings } from 'lucide-react';
 
-const ReportsPage = () => {
-    // Estas son variables dummy; reemplázalas con tus hooks reales (useReportFilters, useReportData)
-    const filters = {}; 
-    const isLoading = false; 
-    const data = []; 
+const reportItems = [
+    // ✅ SECUENCIA EXACTA - SIN DESCRIPCIONES
+    { name: 'Inicio', icon: Home, to: '/dev-reports/inicio' },
+    { name: 'Ventas', icon: ShoppingCart, to: '/dev-reports/ventas' },
+    { name: 'Productos', icon: Package, to: '/dev-reports/productos' },
+    { name: 'Descuentos', icon: Percent, to: '/dev-reports/descuentos' },
+    { name: 'Predicciones de IA', icon: BrainCircuit, to: '/dev-reports/predicciones-ia' },
+    { name: 'Reportes', icon: FileText, to: '/dev-reports/reportes' },
+    { name: 'Clientes', icon: Users, to: '/dev-reports/clientes' },
+    { name: 'Proveedores', icon: Truck, to: '/dev-reports/proveedores' },
+    { name: 'Gestión de Usuarios', icon: UserCog, to: '/dev-reports/user-activity' },
+    { name: 'Administrador', icon: Settings, to: '/dev-reports/administrador' },
+];
 
-    // Funciones dummy; reemplázalas con tus funciones reales
-    const handleFiltersChange = () => {};
-    const handleExport = () => {};
-
+const ReportsSubmenu = () => {
     return (
-        // Contenedor interno: usa flex para alinear el Submenú y el Contenido de la Tabla
-        // Nota: Eliminamos el h-screen para que se ajuste al contenedor del AppLayout
-        <div className="flex w-full h-full bg-white">
+        <div className="w-[250px] border-r border-gray-200 bg-white p-4 flex flex-col min-h-full">
             
-            {/* 1. SUBMENU DE REPORTES (Columna izquierda de esta vista) */}
-            <ReportsSubmenu /> 
+            {/* ✅ SIN HEADER - Solo el contenido del submenu */}
             
-            {/* 2. ÁREA PRINCIPAL DEL REPORTE */}
-            <div className="flex-1 overflow-y-auto">
-                
-                {/* Header de la Página de Reportes */}
-                <div className="px-6 py-6 border-b border-gray-100 bg-gray-50">
-                    <div className="flex items-center justify-between">
-                        <div>
-                            <h1 
-                                className="text-gray-800 font-roboto-flex font-semibold"
-                                style={{ fontSize: '30px', fontWeight: 600 }}
-                            >
-                                Reportes del Sistema
-                            </h1>
-                            <p 
-                                className="text-gray-600 font-roboto-flex mt-1"
-                                style={{ fontSize: '14px', fontWeight: 400 }}
-                            >
-                                Analiza y monitorea las actividades del sistema
-                            </p>
-                        </div>
-                    </div>
-                </div>
-
-                {/* Main Content (Filtros y Tabla) */}
-                <div className="space-y-6 p-6">
-                    <ReportFilters 
-                        onFiltersChange={handleFiltersChange}
-                        onExport={handleExport}
-                        isLoading={isLoading}
-                    />
-
-                    <UserActivityTable 
-                        activityData={data || []}
-                        isLoading={isLoading}
-                        filters={filters}
-                    />
-                </div>
-            </div>
+            {/* ✅ Navegación Principal - SIN DESCRIPCIONES */}
+            <nav className="space-y-1">
+                {reportItems.map((item) => {
+                    const IconComponent = item.icon;
+                    return (
+                        <NavLink
+                            key={item.name}
+                            to={item.to}
+                            className={({ isActive }) => 
+                                `group flex items-center px-3 py-2.5 rounded-lg transition-all duration-200 ease-in-out ${
+                                    isActive
+                                        ? 'bg-[#F4F5F7] text-gray-800 border-l-4 border-l-[#436086] shadow-sm'
+                                        : 'text-gray-600 hover:bg-[#436086] hover:text-white'
+                                }`
+                            }
+                        >
+                            {({ isActive }) => (
+                                <>
+                                    {/* Icono */}
+                                    <div className="flex-shrink-0 mr-3">
+                                        <IconComponent 
+                                            className={`w-4 h-4 transition-colors duration-200 ${
+                                                isActive 
+                                                    ? 'text-[#436086]' 
+                                                    : 'text-gray-500 group-hover:text-white'
+                                            }`}
+                                        />
+                                    </div>
+                                    
+                                    {/* Solo el nombre */}
+                                    <div className="flex-1 min-w-0">
+                                        <div className="text-sm font-medium leading-tight truncate">
+                                            {item.name}
+                                        </div>
+                                    </div>
+                                </>
+                            )}
+                        </NavLink>
+                    );
+                })}
+            </nav>
+            
+            {/* Espaciador */}
+            <div className="flex-1"></div>
         </div>
     );
 };
 
-export default ReportsPage;
+export default ReportsSubmenu;

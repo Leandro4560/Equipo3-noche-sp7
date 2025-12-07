@@ -1,4 +1,4 @@
-// frontend/src/features/repor/components/UserActivityTable.jsx
+/// frontend/src/features/repor/components/UserActivityTable.jsx
 
 import React from 'react';
 import { Button } from '@/shared/components/ui/button';
@@ -26,24 +26,63 @@ const UserActivityTable = ({
     "Acciones"
   ];
 
-  // Función para obtener el badge de tipo de acción
-  const getActionTypeBadge = (type) => {
+  // ✅ FUNCIÓN CORREGIDA: Obtener iniciales del usuario de manera robusta
+  const getUserInitials = (user) => {
+    if (!user) return 'U';
+    
+    const name = user.name || user.userName || user.fullName;
+    const email = user.email || user.userEmail;
+    
+    if (name) {
+      const names = name.split(' ');
+      if (names.length >= 2) {
+        return (names[0].charAt(0) + names[1].charAt(0)).toUpperCase();
+      }
+      return name.charAt(0).toUpperCase();
+    }
+    
+    if (email) {
+      return email.charAt(0).toUpperCase();
+    }
+    
+    return 'U';
+  };
+
+  // ✅ FUNCIÓN CORREGIDA: Obtener el nombre del usuario de manera robusta
+  const getUserDisplayName = (user) => {
+    if (!user) return 'Usuario Desconocido';
+    
+    return user.name || 
+           user.userName || 
+           user.fullName || 
+           user.email || 
+           user.userEmail || 
+           'Usuario Desconocido';
+  };
+
+  // ✅ FUNCIÓN CORREGIDA: Obtener el badge de tipo de acción con normalización
+  const getActionTypeBadge = (actionType) => {
+    // Normalizar el tipo de acción
+    const normalizedType = actionType?.toLowerCase()?.trim();
+    
     const badgeStyles = {
       login: 'bg-green-100 text-green-800 border border-green-200',
+      logout: 'bg-orange-100 text-orange-800 border border-orange-200',
       create: 'bg-blue-100 text-blue-800 border border-blue-200',
       update: 'bg-yellow-100 text-yellow-800 border border-yellow-200',
       delete: 'bg-red-100 text-red-800 border border-red-200',
       view: 'bg-gray-100 text-gray-800 border border-gray-200'
     };
 
-    const style = badgeStyles[type] || badgeStyles.view;
+    const style = badgeStyles[normalizedType] || badgeStyles.view;
     const label = {
       login: 'Inicio Sesión',
+      logout: 'Cerrar Sesión',
       create: 'Creación',
       update: 'Actualización', 
       delete: 'Eliminación',
       view: 'Visualización'
-    }[type] || type;
+    }[normalizedType] || actionType || 'Sin tipo';
 
     return (
       <span className={`inline-flex items-center px-2 py-1 rounded-md text-xs font-medium font-['Roboto_Flex'] ${style}`}>
@@ -52,20 +91,23 @@ const UserActivityTable = ({
     );
   };
 
-  // Función para obtener el badge de estado de sesión
+  // ✅ FUNCIÓN CORREGIDA: Obtener el badge de estado de sesión con normalización
   const getSessionBadge = (status) => {
+    // Normalizar el estado
+    const normalizedStatus = status?.toLowerCase()?.trim();
+    
     const badgeStyles = {
       active: 'bg-green-100 text-green-800 border border-green-200',
       inactive: 'bg-gray-100 text-gray-800 border border-gray-200',
       expired: 'bg-red-100 text-red-800 border border-red-200'
     };
 
-    const style = badgeStyles[status] || badgeStyles.inactive;
+    const style = badgeStyles[normalizedStatus] || badgeStyles.inactive;
     const label = {
       active: 'Activo',
       inactive: 'Inactivo',
       expired: 'Expirado'
-    }[status] || status;
+    }[normalizedStatus] || status || 'Sin estado';
 
     return (
       <span className={`inline-flex items-center px-2 py-1 rounded-md text-xs font-medium font-['Roboto_Flex'] ${style}`}>
@@ -119,15 +161,17 @@ const UserActivityTable = ({
                   <div className="flex items-center">
                     <div className="h-8 w-8 rounded-full bg-gray-300 flex items-center justify-center mr-3">
                       <span className="text-xs font-medium text-gray-600 font-['Roboto_Flex']">
-                        {item.user?.name ? item.user.name.charAt(0).toUpperCase() : 'U'}
+                        {/* ✅ CORREGIDO: Uso de función helper robusta */}
+                        {getUserInitials(item.user)}
                       </span>
                     </div>
                     <div>
                       <div className="text-sm font-medium font-['Roboto_Flex'] text-gray-900">
-                        {item.user?.name || 'Usuario Desconocido'}
+                        {/* ✅ CORREGIDO: Uso de función helper para nombre */}
+                        {getUserDisplayName(item.user)}
                       </div>
                       <div className="text-sm font-['Roboto_Flex'] text-gray-500">
-                        {item.user?.role || '-'}
+                        {item.user?.role || item.user?.userRole || '-'}
                       </div>
                     </div>
                   </div>
@@ -156,6 +200,7 @@ const UserActivityTable = ({
                       variant="ghost"
                       onClick={() => onViewDetails(item)}
                       className="h-8 w-8 p-0"
+                      title="Ver detalles"
                     >
                       <Eye className="h-4 w-4" />
                     </Button>
@@ -164,6 +209,7 @@ const UserActivityTable = ({
                       variant="ghost"
                       onClick={() => onDownload(item)}
                       className="h-8 w-8 p-0"
+                      title="Descargar"
                     >
                       <Download className="h-4 w-4" />
                     </Button>
@@ -171,6 +217,7 @@ const UserActivityTable = ({
                       size="sm"
                       variant="ghost"
                       className="h-8 w-8 p-0"
+                      title="Más opciones"
                     >
                       <MoreHorizontal className="h-4 w-4" />
                     </Button>

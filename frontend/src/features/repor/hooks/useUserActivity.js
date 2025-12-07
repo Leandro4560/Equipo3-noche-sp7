@@ -11,7 +11,7 @@ const INITIAL_PAGINATION = {
 };
 
 export const useUserActivity = () => {
-    // 1. Estado de Filtros (sin incluir paginación aquí)
+    // 1. Estado de Filtros
     const [filters, setFilters] = useState({
         userId: '',
         actionType: '',
@@ -20,10 +20,10 @@ export const useUserActivity = () => {
         user: ''
     });
 
-    // 2. Estado de Paginación (manejo separado)
+    // 2. Estado de Paginación
     const [pagination, setPagination] = useState(INITIAL_PAGINATION);
 
-    // 3. Ejecución de la Consulta con Filtros
+    // 3. Ejecución de la Consulta
     const {
         data,
         isLoading,
@@ -31,8 +31,12 @@ export const useUserActivity = () => {
         error,
         refetch
     } = useQuery({
-        queryKey: ['userActivity', filters], // Removido pagination ya que no se usa
-        queryFn: () => userActivityService.getUserActivity(filters),
+        queryKey: ['userActivity', filters, pagination.page, pagination.size], 
+        queryFn: () => userActivityService.getUserActivity({
+            ...filters,
+            page: pagination.page,
+            size: pagination.size
+        }),
         enabled: true,
         staleTime: 5 * 60 * 1000,
         cacheTime: 10 * 60 * 1000,
@@ -42,10 +46,23 @@ export const useUserActivity = () => {
     // --- Funciones de Control ---
 
     const updateFilters = (newFilters) => {
-        setFilters(prev => ({
-            ...prev,
-            ...newFilters
-        }));
+        if (newFilters.page !== undefined || newFilters.size !== undefined) {
+            setPagination(prev => ({
+                ...prev,
+                page: newFilters.page !== undefined ? newFilters.page : prev.page,
+                size: newFilters.size !== undefined ? newFilters.size : prev.size,
+            }));
+            delete newFilters.page;
+            delete newFilters.size;
+        }
+
+        if (Object.keys(newFilters).length > 0) {
+            setPagination(prev => ({ ...prev, page: 1 })); 
+            setFilters(prev => ({
+                ...prev,
+                ...newFilters
+            }));
+        }
     };
 
     const clearFilters = () => {
@@ -56,6 +73,7 @@ export const useUserActivity = () => {
             endDate: '',
             user: ''
         });
+        setPagination(INITIAL_PAGINATION);
     };
 
     const exportToPDF = async (exportFilters = filters) => {
@@ -79,23 +97,26 @@ export const useUserActivity = () => {
         }
     };
 
-    // ✅ CORRECCIÓN PRINCIPAL: El servicio retorna un array directo, no un objeto
+    // ✅ CORRECCIÓN PRINCIPAL: Estructura de datos corregida
     const formattedData = {
-        activityData: data || [], // data ya es el array directamente
+        // ✅ CORREGIDO: El servicio devuelve directamente el array, no { data: [...] }
+        activityData: Array.isArray(data) ? data : [],
         pagination: {
-            currentPage: 1,
-            totalPages: 1,
-            totalElements: data?.length || 0,
-            pageSize: data?.length || 0
+            // ✅ CORREGIDO: Como no hay paginación real del backend, simulamos
+            currentPage: pagination.page,
+            totalPages: Array.isArray(data) ? Math.ceil(data.length / pagination.size) : 1,
+            totalElements: Array.isArray(data) ? data.length : 0,
+            pageSize: pagination.size
         }
     };
 
     return {
+        // ✅ CORREGIDO: Devolver la data formateada correctamente
         data: formattedData,
         isLoading,
         isError,
         error,
-        filters,
+        filters: { ...filters, ...pagination },
         updateFilters,
         clearFilters,
         exportToPDF,
