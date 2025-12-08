@@ -14,9 +14,9 @@ const UserActivityReportPage = () => {
         updateFilters,
     } = useUserActivity(); 
 
-    // ✅ DEBUG: Ver qué datos llegan
-    console.log('📊 Datos completos activityData:', activityData);
-    console.log('📄 Paginación específica:', activityData?.pagination);
+    // Ver qué datos llegan
+    console.log('Datos completos activityData:', activityData);
+    console.log('Paginación específica:', activityData?.pagination);
 
     const handleFiltersChange = (newFilters) => { updateFilters(newFilters); };
     const handleExport = () => { console.log('Exportando reporte...'); };
@@ -24,15 +24,15 @@ const UserActivityReportPage = () => {
     const handleViewDetails = (item) => console.log('Viewing details:', item);
     const handleExportRecord = (item) => console.log('Exporting record:', item);
     const handlePageChange = (page) => { 
-        console.log('🔄 Cambio de página solicitado:', page);
+        console.log('Cambio de página solicitado:', page);
         updateFilters({ page }); 
     };
 
-    // ✅ DATOS DE PAGINACIÓN CON FALLBACK PARA TESTING
+    // DATOS DE PAGINACIÓN CON FALLBACK PARA TESTING
     const paginationData = {
         currentPage: activityData?.pagination?.currentPage || 1,
-        totalPages: activityData?.pagination?.totalPages || 5, // ✅ TEMPORAL: 5 páginas para testing
-        totalElements: activityData?.pagination?.totalElements || 47, // ✅ TEMPORAL: 47 elementos para testing
+        totalPages: activityData?.pagination?.totalPages || 5, 
+        totalElements: activityData?.pagination?.totalElements || 47, 
         pageSize: activityData?.pagination?.pageSize || 10
     };
 
@@ -62,7 +62,7 @@ const UserActivityReportPage = () => {
         }
     ];
 
-    console.log('🎯 Datos que se enviarán a la tabla:');
+    console.log('Datos que se enviarán a la tabla:');
     console.log('  - activityData:', activityDataWithFallback);
     console.log('  - pagination:', paginationData);
 

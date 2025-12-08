@@ -43,7 +43,6 @@ export const useUserActivity = () => {
         refetchOnWindowFocus: false,
     });
 
-    // --- Funciones de Control ---
 
     const updateFilters = (newFilters) => {
         if (newFilters.page !== undefined || newFilters.size !== undefined) {
@@ -97,12 +96,9 @@ export const useUserActivity = () => {
         }
     };
 
-    // ✅ CORRECCIÓN PRINCIPAL: Estructura de datos corregida
     const formattedData = {
-        // ✅ CORREGIDO: El servicio devuelve directamente el array, no { data: [...] }
         activityData: Array.isArray(data) ? data : [],
         pagination: {
-            // ✅ CORREGIDO: Como no hay paginación real del backend, simulamos
             currentPage: pagination.page,
             totalPages: Array.isArray(data) ? Math.ceil(data.length / pagination.size) : 1,
             totalElements: Array.isArray(data) ? data.length : 0,
@@ -111,7 +107,7 @@ export const useUserActivity = () => {
     };
 
     return {
-        // ✅ CORREGIDO: Devolver la data formateada correctamente
+        // Devolver la data formateada correctamente
         data: formattedData,
         isLoading,
         isError,

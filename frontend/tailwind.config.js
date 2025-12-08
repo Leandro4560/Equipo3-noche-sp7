@@ -5,6 +5,8 @@ const config = {
         "btn-primary": "oklch(var(--btn-primary))",
         "report-blue": "#3B82F6", 
         "report-shadow": "rgba(0, 0, 0, 0.12)",
+        // ✨ AGREGAR ESTA LÍNEA ✨
+        "stockia-neutral-800": "#383C41",
       },
       fontFamily: {
         "roboto-flex": ['"Roboto Flex"'], 

@@ -224,4 +224,4 @@ const DateRangePicker = ({ onDateRangeChange, selectedRange = null }) => {
   );
 };
 
-export default DateRangePicker;
+export default DateRangePicker

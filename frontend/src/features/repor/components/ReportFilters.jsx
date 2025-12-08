@@ -1,4 +1,4 @@
-// frontend/src/features/repor/components/ReportFilters.jsx (AJUSTE FINAL)
+// frontend/src/features/repor/components/ReportFilters.jsx
 
 import React, { useState } from 'react';
 import { Button } from '@/shared/components/ui/button';
@@ -7,7 +7,7 @@ import { NativeSelect } from '@/shared/components/ui/native-select';
 import DateRangePicker from './DateRangePicker';
 import { Search, FileText, Download, X } from 'lucide-react';
 
-// 🛑 Definir el mapeo de los valores internos a las etiquetas de visualización
+// Definir el mapeo de los valores internos a las etiquetas de visualización
 const actionTypeLabels = {
     'login': 'Inicio de Sesión',
     'logout': 'Cierre de Sesión',
@@ -16,7 +16,7 @@ const actionTypeLabels = {
     'delete': 'Eliminación',
     'view': 'Consulta',
     'export': 'Exportación',
-    '': 'Toda Actividad', // Opcional, aunque el filtro vacío no se muestra
+    '': 'Toda Actividad', 
 };
 
 const ReportFilters = ({ 
@@ -25,8 +25,7 @@ const ReportFilters = ({
     onGenerateReport = () => {},
     isLoading = false 
 }) => {
-    // ... (resto del estado y funciones sin cambios) ...
-
+    // Estado de los filtros
     const [filters, setFilters] = useState({
         actionType: '',
         user: '',
@@ -80,11 +79,11 @@ const ReportFilters = ({
         }
     };
     
-    // 🛑 Nueva función para obtener la etiqueta del ActionType
     const getActionTypeLabel = (value) => {
-        return actionTypeLabels[value] || value; // Retorna la etiqueta o el valor si no se encuentra
+        return actionTypeLabels[value] || value; 
     };
 
+    // 🛑 INICIO DEL RETURN DENTRO DE LA FUNCIÓN
     return (
         <div className="bg-white border-b border-gray-200 pb-6">
             <div className="flex flex-wrap items-center gap-4">
@@ -99,7 +98,6 @@ const ReportFilters = ({
                         className="w-full h-9 border-gray-300 font-['Roboto_Flex'] text-sm rounded-md"
                     >
                         <option value="">Toda Actividad</option>
-                        {/* Usamos las claves del mapeo como valores */}
                         <option value="login">Inicio de Sesión</option> 
                         <option value="logout">Cierre de Sesión</option>
                         <option value="create">Creación</option>
@@ -110,7 +108,7 @@ const ReportFilters = ({
                     </NativeSelect>
                 </div>
 
-                {/* 2. Usuario (SIN CAMBIOS) */}
+                {/* 2. Usuario (Input de búsqueda) */}
                 <div className="flex-none w-full sm:w-[220px] relative"> 
                     <label className="sr-only">Buscar Usuario</label>
                     <Search className="h-4 w-4 absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" />
@@ -124,16 +122,24 @@ const ReportFilters = ({
                     />
                 </div>
 
-                {/* 3. Selector de Fecha (SIN CAMBIOS) */}
+                {/* 3. Selector de Fecha (CON ESTILOS DE DISEÑO APLICADOS) */}
                 <div className="flex-none w-full sm:w-[220px]"> 
                     <label className="sr-only">Selección de Periodo</label>
                     <DateRangePicker
                         selectedRange={filters.dateRange}
                         onDateRangeChange={handleDateRangeChange}
+                        // Estilos basados en especificaciones:
+                        // border-radius: 8px -> rounded-lg
+                        // border: 1px solid #A8B3B8 (Neutral-300)
+                        // background: #436086 (Primary-600 Activo)
+                        // box-shadow: 2px 2px 4px 0 rgba(0, 0, 0, 0.12) -> shadow-md shadow-black/20
+                        className="w-full h-9 rounded-lg border border-[#A8B3B8] 
+                                    bg-[#436086] text-white shadow-md shadow-black/20 
+                                    font-['Roboto_Flex'] text-sm hover:bg-[#344D71]" // Se añade un hover oscuro para UX
                     />
                 </div>
                 
-                {/* Espaciador y Botones (SIN CAMBIOS) */}
+                {/* Espaciador y Botones */}
                 <div className="flex-grow hidden sm:block" />
                 
                 {/* 4. Botón Ver Reporte */}
@@ -194,7 +200,6 @@ const ReportFilters = ({
                     
                     {filters.actionType && (
                         <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800 font-['Roboto_Flex']">
-                            {/* 🛑 USAR LA FUNCIÓN getActionTypeLabel */}
                             **Acción:** {getActionTypeLabel(filters.actionType)}
                             <button
                                 onClick={() => handleChange('actionType', '')}
@@ -232,6 +237,6 @@ const ReportFilters = ({
             )}
         </div>
     );
-};
+}; // 🛑 FIN DE LA FUNCIÓN
 
 export default ReportFilters;
