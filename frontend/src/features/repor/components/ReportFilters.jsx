@@ -51,6 +51,7 @@ const ExportModal = ({ show, onClose, onExport, filters, isFilterApplied }) => {
                     </p>
                 )}
 
+                
                 <div className="pt-4 flex justify-end gap-3 border-t mt-4">
                     <Button 
                         variant="ghost"
@@ -59,6 +60,7 @@ const ExportModal = ({ show, onClose, onExport, filters, isFilterApplied }) => {
                     >
                         Cancelar
                     </Button>
+               
                     <Button 
                         onClick={() => { 
                             onExport(filters); 
@@ -76,6 +78,7 @@ const ExportModal = ({ show, onClose, onExport, filters, isFilterApplied }) => {
 };
 
 
+
 const actionTypeLabels = {
     'login': 'Inicio de Sesión',
     'logout': 'Cierre de Sesión',
@@ -91,13 +94,15 @@ const ReportFilters = ({
     onFiltersChange = () => {}, 
     onExport = () => {}, 
     onGenerateReport = () => {}, 
+    isLoading = false 
 }) => {
-  
+
     const [filters, setFilters] = useState({
         actionType: '',
         user: '',
         dateRange: null
     });
+    
     
     const [showExportModal, setShowExportModal] = useState(false);
 
@@ -150,13 +155,13 @@ const ReportFilters = ({
 
     return (
         <div className="bg-white border-b border-gray-200 pb-4 sm:pb-6">
- 
+           
             <div className="flex flex-col space-y-4 sm:flex-row sm:flex-wrap sm:items-center sm:gap-4 sm:space-y-0">
                 
-                
+               
                 <div className="flex flex-col space-y-4 sm:flex-row sm:items-center sm:gap-4 sm:space-y-0 w-full sm:w-auto">
                     
-             
+                   
                     <div className="w-full sm:w-[180px] lg:w-[200px]"> 
                         <label className="sr-only">Tipo de Acción</label>
                         <NativeSelect 
@@ -176,7 +181,7 @@ const ReportFilters = ({
                         </NativeSelect>
                     </div>
 
- 
+       
                     <div className="w-full sm:w-[220px] lg:w-[250px] relative"> 
                         <label className="sr-only">Buscar Usuario</label>
                         <Search className="h-4 w-4 absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" />
@@ -190,7 +195,7 @@ const ReportFilters = ({
                         />
                     </div>
 
-             
+              
                     <div className="w-full sm:w-[220px] lg:w-[250px]"> 
                         <label className="sr-only">Selección de Periodo</label>
                         <DateRangePicker
@@ -204,15 +209,15 @@ const ReportFilters = ({
                     </div>
                 </div>
                 
-    
+             
                 <div className="hidden lg:flex-grow" />
                 
-          
+               
                 <div className="flex flex-col space-y-3 sm:flex-row sm:items-center sm:gap-3 sm:space-y-0 w-full sm:w-auto">
                     
                    
                     <Button 
-                  
+                       
                         onClick={() => setShowExportModal(true)}
                         disabled={isLoading}
                         
@@ -223,7 +228,7 @@ const ReportFilters = ({
                     >
                         {isLoading ? (
                             <div className="flex items-center justify-center">
-                               
+                                
                                 <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-current mr-2"></div>
                                 <span className="sm:hidden">Abriendo...</span>
                                 <span className="hidden sm:inline">Ver Reporte</span>
@@ -237,8 +242,7 @@ const ReportFilters = ({
                         )}
                     </Button>
                     
-                 
-
+                    
                     {isFilterApplied() && (
                         <Button 
                             variant="ghost"
@@ -253,6 +257,7 @@ const ReportFilters = ({
                 </div>
             </div>
 
+      
             {isFilterApplied() && (
                 <div className="mt-4 p-3 sm:p-0 sm:mt-4 bg-gray-50 sm:bg-transparent rounded-lg sm:rounded-none">
                     <div className="flex flex-col sm:flex-row sm:flex-wrap gap-2 sm:gap-2">
@@ -260,7 +265,7 @@ const ReportFilters = ({
                              Filtros activos:
                         </span>
                         
-               
+                     
                         {filters.actionType && (
                             <span className="inline-flex items-center px-2 py-1 rounded-md text-xs font-medium bg-blue-100 text-blue-800 border border-blue-200">
                                  {getActionTypeLabel(filters.actionType)}
@@ -282,13 +287,14 @@ const ReportFilters = ({
                 </div>
             )}
 
+        
             <div className="mt-3 sm:hidden">
                 <p className="text-xs text-gray-500 font-['Roboto_Flex'] text-center px-4 py-2 bg-blue-50 rounded-lg border border-blue-100">
                     <strong>Tip:</strong> Aplica filtros y luego presiona "Ver Reporte" para generar tu consulta personalizada.
                 </p>
             </div>
             
-   
+          
             <ExportModal 
                 show={showExportModal}
                 onClose={() => setShowExportModal(false)}
@@ -301,3 +307,5 @@ const ReportFilters = ({
 };
 
 export default ReportFilters;
+            
+
