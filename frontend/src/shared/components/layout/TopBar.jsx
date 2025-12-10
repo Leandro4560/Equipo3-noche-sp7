@@ -3,31 +3,26 @@ import { NavLink, useLocation } from 'react-router-dom';
 import { Bell } from 'lucide-react';
 
 
-// El import devuelve la URL de datos (data URL) de la imagen.
-import StockiaLogoUrl from '../../../assets/stockia-nombre.svg'; 
-
-
 
 const STOCKIA_NEUTRAL_50 = '#F4F5F7';      
-// ... (otras constantes de color) ...
 const STOCKIA_PRIMARY_LINE = '#436086';    
 const STOCKIA_PRIMARY_950 = '#1D2634';     
 const STOCKIA_NEUTRAL_500_HOVER = '#627078'; 
 const BORDER_COLOR = '#E5E7EB'; 
 
-// Colores y estilos del botón:
+
 const BUTTON_BORDER_COLOR = '#D4D4D4';
 const BUTTON_BACKGROUND = 'rgba(255, 255, 255, 0.10)';
 const BUTTON_TEXT_COLOR = '#0A0A0A'; 
 
-// Definición de la constante MODULE_TABS (sin cambios)
+
 const MODULE_TABS = [
     { label: 'Ventas', to: '/sales' },
     { label: 'Productos', to: '/products' },
     { label: 'Usuarios', to: '/dev-reports/user-activity' },
 ];
 
-// SVG del Ícono de Notificación (cuerpo completo, sin cambios)
+
 const NotificationIconSVG = () => (
     <svg 
         xmlns="http://www.w3.org/2000/svg" 
@@ -43,7 +38,6 @@ const NotificationIconSVG = () => (
         />
     </svg>
 );
-
 
 const TabItem = ({ label, to }) => {
     const { pathname } = useLocation();
@@ -69,7 +63,7 @@ const TabItem = ({ label, to }) => {
         >
             {label}
             
-            {/* Indicador de pestaña activa: LA LÍNEA AZUL */}
+       
             {isActive && (
                 <div 
                     className="absolute bottom-0 left-1/2 transform -translate-x-1/2" 
@@ -89,21 +83,15 @@ export function TopBar() {
     return (
         <header className="flex flex-col w-full sticky top-0 z-10 bg-white">
             
-            {/* SECCIÓN PRINCIPAL (LOGO Y NOTIFICACIONES) */}
+           
             <div 
-                className="flex items-center justify-between px-6 py-2 border-b border-gray-100"
-                style={{ height: '64px' }}
+                className="flex items-center justify-end px-6 py-2 border-b border-gray-100"
+                style={{ 
+                    height: '64px',
+                    paddingLeft: '250px' 
+                }}
             >
-                {/* 🎯 SOLUCIÓN: Usamos <img> y la URL de datos como src */}
-                <div style={{ height: '30px', display: 'flex', alignItems: 'center' }}>
-                    <img 
-                        src={StockiaLogoUrl} 
-                        alt="Stockia Logo" 
-                        style={{ height: '100%', width: 'auto' }} 
-                    />
-                </div>
-                
-                {/* 🔔 BOTÓN DE NOTIFICACIONES (Derecha) */}
+               
                 <button 
                     style={{
                         display: 'flex',
@@ -130,29 +118,28 @@ export function TopBar() {
                 </button>
             </div>
 
-            {/* BARRA DE NAVEGACIÓN (Opciones) */}
+           
             <div 
-                className="flex items-center" 
+                className="flex items-center justify-center" 
                 style={{ 
                     width: '100%', 
                     height: '59px',
-                    paddingLeft: '248px', 
+                    
                 }}
             >
-                {/* CUADRO DE 601px */}
+               
                 <nav 
                     className="flex items-center h-full rounded-lg" 
                     style={{ 
                         width: '601px', 
                         height: '59px', 
                         backgroundColor: STOCKIA_NEUTRAL_50, 
-                        marginLeft: 'auto',
-                        marginRight: 'auto',
+                        
                         display: 'flex', 
                         justifyContent: 'center', 
-                        gap: '40px', 
-                        paddingLeft: '66px', 
-                        paddingRight: '66px', 
+                        gap: '50px',  
+                        paddingLeft: '80px',  
+                        paddingRight: '80px', 
                     }}
                 >
                     {MODULE_TABS.map((tab) => (
@@ -167,10 +154,6 @@ export function TopBar() {
         </header>
     );
 }
-
-// -------------------------------------------------------------
-// Componente ContentHeaderContainer (sin cambios)
-// -------------------------------------------------------------
 
 export function ContentHeaderContainer({ children }) {
     return (
