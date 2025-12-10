@@ -1,15 +1,27 @@
 import { Outlet } from 'react-router';
 import { Navbar } from '@/shared/components/navigation/Navbar.jsx';
 import SideMenu from "@/shared/components/navigation/SideMenu.jsx";
+import { TopBar } from '@/shared/components/layout/TopBar.jsx';
 
 export const ProtectedLayout = () => {
   return (
-    <div>
+    <div className="h-screen flex flex-col bg-gray-50"> 
       
-        <div className="flex">
-        <SideMenu/>
-      <Outlet />
-        </div>
+      
+      <TopBar />
+      
+      
+      <div className="flex flex-1 overflow-hidden">
+        
+        
+        <SideMenu />
+        
+        
+        <main className="flex-1 overflow-y-auto bg-white">
+          <Outlet />
+        </main>
+        
+      </div>
     </div>
   );
 };
