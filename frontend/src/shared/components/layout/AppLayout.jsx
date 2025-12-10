@@ -5,7 +5,7 @@ import { Sidebar } from './Sidebar';
 
 export function AppLayout() {
     return (
-        // Contenedor principal Ocupa toda la pantalla y usa flex para Sidebar y Contenido.
+        
         <div className="flex h-screen overflow-hidden">
             
             {/* 1. BARRA LATERAL GLOBAL (Stockia Logo, Menú Principal) */}
